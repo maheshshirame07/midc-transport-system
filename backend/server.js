@@ -13,7 +13,6 @@ const {
     authorizeOperationalAccess
 } = require("./middleware/authMiddleware");
 
-
 // Route imports
 const vehicleRoutes = require("./routes/vehicleRoutes");
 const driverRoutes = require("./routes/driverRoutes");
@@ -30,15 +29,35 @@ const userRoutes = require("./routes/userRoutes");
 // Initialize Express
 const app = express();
 
-// Global middleware
-app.use(cors());
+// ========================================
+// CORS CONFIGURATION
+// ========================================
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    process.env.FRONTEND_URL
+].filter(Boolean);
+
+app.use(cors({
+    origin: (origin, callback) => {
+        // Allow requests without an Origin header (e.g. server-to-server)
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error("Not allowed by CORS"));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
 app.use(express.json());
 
 // ========================================
 // PUBLIC ROUTES
 // ========================================
 
-// Home route
 app.get("/", (req, res) => {
     res.send("MIDC TMS Backend is running!");
 });
@@ -47,8 +66,6 @@ app.get("/", (req, res) => {
 // AUTHENTICATION ROUTES
 // ========================================
 
-// Login and current-user verification
-// Login is public; /me verifies the supplied JWT internally.
 app.use("/api/auth", authRoutes);
 
 // ========================================
@@ -85,7 +102,6 @@ app.get(
 // PROTECTED TRANSPORT MANAGEMENT ROUTES
 // ========================================
 
-// Vehicle management
 app.use(
     "/api/vehicles",
     authenticateToken,
@@ -93,7 +109,6 @@ app.use(
     vehicleRoutes
 );
 
-// Driver management
 app.use(
     "/api/drivers",
     authenticateToken,
@@ -101,7 +116,6 @@ app.use(
     driverRoutes
 );
 
-// Location management
 app.use(
     "/api/locations",
     authenticateToken,
@@ -109,7 +123,6 @@ app.use(
     locationRoutes
 );
 
-// Trip management
 app.use(
     "/api/trips",
     authenticateToken,
@@ -117,7 +130,6 @@ app.use(
     tripRoutes
 );
 
-// Trip stops management
 app.use(
     "/api/trips",
     authenticateToken,
@@ -125,7 +137,6 @@ app.use(
     tripStopRoutes
 );
 
-// Delivery management
 app.use(
     "/api/deliveries",
     authenticateToken,
@@ -133,7 +144,6 @@ app.use(
     deliveryRoutes
 );
 
-// Vehicle maintenance
 app.use(
     "/api/maintenance",
     authenticateToken,
@@ -141,7 +151,6 @@ app.use(
     maintenanceRoutes
 );
 
-// Live tracking
 app.use(
     "/api/tracking",
     authenticateToken,
@@ -149,7 +158,6 @@ app.use(
     trackingRoutes
 );
 
-// Reports
 app.use(
     "/api/reports",
     authenticateToken,
@@ -157,7 +165,6 @@ app.use(
     reportRoutes
 );
 
-// Admin-only user management
 app.use(
     "/api/users",
     authenticateToken,
