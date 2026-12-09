@@ -9,6 +9,7 @@ const driverRoutes = require("./routes/driverRoutes");
 const locationRoutes = require("./routes/locationRoutes");
 const tripRoutes = require("./routes/tripRoutes");
 const tripStopRoutes = require("./routes/tripStopRoutes");
+const deliveryRoutes = require("./routes/deliveryRoutes");
 
 const app = express();
 
@@ -49,6 +50,7 @@ app.use("/api/drivers", driverRoutes);
 app.use("/api/locations", locationRoutes);
 app.use("/api/trips", tripRoutes);
 app.use("/api/trips", tripStopRoutes);
+app.use("/api/deliveries", deliveryRoutes);
 
 const PORT = process.env.PORT || 5000;
 
