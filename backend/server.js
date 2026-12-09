@@ -12,6 +12,8 @@ const tripStopRoutes = require("./routes/tripStopRoutes");
 const deliveryRoutes = require("./routes/deliveryRoutes");
 const maintenanceRoutes = require("./routes/maintenanceRoutes");
 const trackingRoutes = require("./routes/trackingRoutes");
+const reportRoutes = require("./routes/reportRoutes");
+
 
 const app = express();
 
@@ -55,6 +57,7 @@ app.use("/api/trips", tripStopRoutes);
 app.use("/api/deliveries", deliveryRoutes);
 app.use("/api/maintenance", maintenanceRoutes);
 app.use("/api/tracking", trackingRoutes);
+app.use("/api/reports", reportRoutes);
 
 const PORT = process.env.PORT || 5000;
 
