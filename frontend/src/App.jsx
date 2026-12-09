@@ -9,6 +9,7 @@ import Locations from "./pages/Locations";
 import Trips from "./pages/Trips";
 import Deliveries from "./pages/Deliveries";
 import Maintenance from "./pages/Maintenance";
+import LiveTracking from "./pages/LiveTracking";
 
 import "./App.css";
 
@@ -44,6 +45,8 @@ function App() {
           <Deliveries />
         ) : activePage === "Trips" ? (
           <Trips />
+        ) : activePage === "LiveTracking" ? (
+          <LiveTracking />
         ) : (
           <div className="dashboard">
             <h1>{activePage}</h1>
