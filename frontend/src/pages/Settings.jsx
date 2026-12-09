@@ -25,6 +25,15 @@ const defaultSettings = {
 };
 
 function Settings() {
+  const currentUser = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("midc_tms_user") || "{}");
+    } catch {
+      return {};
+    }
+  })();
+  const isAdmin = currentUser.role === "admin";
+
   const [settings, setSettings] = useState(defaultSettings);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
@@ -85,6 +94,16 @@ function Settings() {
       setError("Unable to reset settings.");
     }
   };
+
+  if (!isAdmin) {
+    return (
+      <div className="settings-page">
+        <div className="settings-error">
+          You do not have permission to access application settings.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="settings-page">

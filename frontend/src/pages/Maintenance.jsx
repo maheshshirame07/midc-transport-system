@@ -1,5 +1,5 @@
-import { apiFetch } from "../utils/api";
 
+import { apiFetch } from "../utils/api";
 import { useEffect, useMemo, useState } from "react";
 import {
   Wrench,
@@ -12,7 +12,6 @@ import {
   Truck,
   CalendarDays,
   IndianRupee,
-  Clock,
   CheckCircle,
   AlertCircle,
   ClipboardList
@@ -69,6 +68,18 @@ function Maintenance() {
   const [editingRecord, setEditingRecord] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
+
+  // Read the logged-in user's role.
+  const currentUser = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("midc_tms_user") || "{}");
+    } catch {
+      return {};
+    }
+  })();
+
+  const canManageMaintenance =
+    currentUser.role === "admin" || currentUser.role === "manager";
 
   const fetchData = async () => {
     setLoading(true);
@@ -154,6 +165,8 @@ function Maintenance() {
   }, [records, search, statusFilter]);
 
   const openAddModal = () => {
+    if (!canManageMaintenance) return;
+
     setEditingRecord(null);
     setForm(initialForm);
     setError("");
@@ -161,6 +174,8 @@ function Maintenance() {
   };
 
   const openEditModal = (record) => {
+    if (!canManageMaintenance) return;
+
     setEditingRecord(record);
 
     setForm({
@@ -194,6 +209,9 @@ function Maintenance() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (!canManageMaintenance) return;
+
     setError("");
 
     if (!form.vehicle_id || !form.service_date) {
@@ -254,6 +272,8 @@ function Maintenance() {
   };
 
   const updateStatus = async (record, nextStatus) => {
+    if (!canManageMaintenance) return;
+
     const nextLabel = statusLabel(nextStatus);
 
     if (
@@ -298,6 +318,10 @@ function Maintenance() {
   };
 
   const getStatusActions = (record) => {
+    if (!canManageMaintenance) {
+      return <span className="maintenance-complete-text">View Only</span>;
+    }
+
     if (record.maintenance_status === "scheduled") {
       return (
         <button
@@ -348,15 +372,27 @@ function Maintenance() {
             Refresh
           </button>
 
-          <button
-            className="maintenance-add-btn"
-            onClick={openAddModal}
-          >
-            <Plus size={18} />
-            Schedule Maintenance
-          </button>
+          {canManageMaintenance && (
+            <button
+              className="maintenance-add-btn"
+              onClick={openAddModal}
+            >
+              <Plus size={18} />
+              Schedule Maintenance
+            </button>
+          )}
         </div>
       </div>
+
+      {!canManageMaintenance && (
+        <div className="maintenance-alert">
+          <AlertCircle size={18} />
+          <span>
+            Staff access: You can view maintenance records but cannot add,
+            edit or update them.
+          </span>
+        </div>
+      )}
 
       {error && !showModal && (
         <div className="maintenance-alert">
@@ -471,7 +507,7 @@ function Maintenance() {
                 : "Try changing your search or status filter."}
             </p>
 
-            {records.length === 0 && (
+            {records.length === 0 && canManageMaintenance && (
               <button
                 className="maintenance-add-btn"
                 onClick={openAddModal}
@@ -545,15 +581,16 @@ function Maintenance() {
 
                     <td>
                       <div className="maintenance-row-actions">
-                        {record.maintenance_status !== "completed" && (
-                          <button
-                            className="maintenance-icon-btn"
-                            onClick={() => openEditModal(record)}
-                            title="Edit maintenance"
-                          >
-                            <Pencil size={16} />
-                          </button>
-                        )}
+                        {canManageMaintenance &&
+                          record.maintenance_status !== "completed" && (
+                            <button
+                              className="maintenance-icon-btn"
+                              onClick={() => openEditModal(record)}
+                              title="Edit maintenance"
+                            >
+                              <Pencil size={16} />
+                            </button>
+                          )}
 
                         {getStatusActions(record)}
                       </div>
@@ -570,7 +607,7 @@ function Maintenance() {
         </div>
       </div>
 
-      {showModal && (
+      {showModal && canManageMaintenance && (
         <div
           className="maintenance-modal-overlay"
           onMouseDown={(event) => {

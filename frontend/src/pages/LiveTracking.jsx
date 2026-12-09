@@ -1,5 +1,5 @@
-import { apiFetch } from "../utils/api";
 
+import { apiFetch } from "../utils/api";
 import { useCallback, useEffect, useState } from "react";
 import {
   MapPin,
@@ -15,7 +15,8 @@ import {
   Navigation,
   AlertCircle,
   Radio,
-  CalendarDays
+  CalendarDays,
+  Send
 } from "lucide-react";
 import "./LiveTracking.css";
 
@@ -50,12 +51,30 @@ function LiveTracking() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [selectedTrip, setSelectedTrip] = useState(null);
   const [history, setHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
+
+  const [trackingTripId, setTrackingTripId] = useState("");
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const currentUser = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("midc_tms_user") || "{}");
+    } catch {
+      return {};
+    }
+  })();
+
+  const canSubmitTracking = ["admin", "manager", "staff"].includes(
+    currentUser.role
+  );
 
   const fetchTracking = useCallback(async (showLoader = false) => {
     if (showLoader) {
@@ -131,6 +150,70 @@ function LiveTracking() {
 
     return matchesStatus && searchable.includes(term);
   });
+
+  const submitCoordinates = async (event) => {
+    event.preventDefault();
+
+    if (!canSubmitTracking) return;
+
+    setError("");
+    setSuccess("");
+
+    if (!trackingTripId) {
+      setError("Please select a trip.");
+      return;
+    }
+
+    const lat = Number(latitude);
+    const lng = Number(longitude);
+
+    if (
+      latitude.trim() === "" ||
+      longitude.trim() === "" ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      setError("Enter valid latitude (-90 to 90) and longitude (-180 to 180).");
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const response = await apiFetch(`${API_URL}/tracking`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          trip_id: Number(trackingTripId),
+          latitude: lat,
+          longitude: lng
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to submit coordinates.");
+      }
+
+      setSuccess("Tracking coordinates submitted successfully.");
+      setTrackingTripId("");
+      setLatitude("");
+      setLongitude("");
+
+      await fetchTracking(false);
+    } catch (err) {
+      setError(err.message || "Unable to submit tracking coordinates.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const openHistory = async (trip) => {
     setSelectedTrip(trip);
@@ -211,12 +294,87 @@ function LiveTracking() {
         <div className="tracking-alert">
           <AlertCircle size={18} />
           <span>{error}</span>
-          <button
-            onClick={() => setError("")}
-            aria-label="Dismiss error"
-          >
+          <button onClick={() => setError("")} aria-label="Dismiss error">
             <X size={16} />
           </button>
+        </div>
+      )}
+
+      {success && (
+        <div className="tracking-alert">
+          <Radio size={18} />
+          <span>{success}</span>
+          <button onClick={() => setSuccess("")} aria-label="Dismiss message">
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      {canSubmitTracking && (
+        <div className="tracking-content tracking-submit-section">
+          <div className="tracking-content-header">
+            <div>
+              <h2>
+                <Navigation size={19} />
+                Submit Vehicle Coordinates
+              </h2>
+              <p>Manually record the current location of a vehicle on a trip.</p>
+            </div>
+          </div>
+
+          <form className="tracking-toolbar" onSubmit={submitCoordinates}>
+            <select
+              value={trackingTripId}
+              onChange={(event) => setTrackingTripId(event.target.value)}
+              required
+              aria-label="Select trip"
+            >
+              <option value="">Select an in-progress trip</option>
+              {trips
+                .filter((trip) => trip.trip_status === "in_progress")
+                .map((trip) => (
+                  <option key={trip.trip_id} value={trip.trip_id}>
+                    Trip #{trip.trip_id} — {trip.registration_number || "Vehicle"}
+                  </option>
+                ))}
+            </select>
+
+            <input
+              type="number"
+              step="any"
+              min="-90"
+              max="90"
+              placeholder="Latitude"
+              value={latitude}
+              onChange={(event) => setLatitude(event.target.value)}
+              required
+            />
+
+            <input
+              type="number"
+              step="any"
+              min="-180"
+              max="180"
+              placeholder="Longitude"
+              value={longitude}
+              onChange={(event) => setLongitude(event.target.value)}
+              required
+            />
+
+            <button
+              type="submit"
+              className="tracking-refresh-btn"
+              disabled={submitting}
+            >
+              <Send size={16} />
+              {submitting ? "Submitting..." : "Submit Location"}
+            </button>
+          </form>
+
+          <p className="tracking-auto-refresh">
+            Enter coordinates obtained from a trusted GPS or map source.
+            This form does not automatically read your device GPS.
+          </p>
         </div>
       )}
 
@@ -339,10 +497,7 @@ function LiveTracking() {
                 trip.longitude !== undefined;
 
               return (
-                <div
-                  className="tracking-trip-card"
-                  key={trip.trip_id}
-                >
+                <div className="tracking-trip-card" key={trip.trip_id}>
                   <div className="tracking-trip-top">
                     <div className="tracking-trip-title">
                       <div className="tracking-vehicle-icon">
@@ -355,9 +510,7 @@ function LiveTracking() {
                       </div>
                     </div>
 
-                    <span
-                      className={`tracking-trip-status ${trip.trip_status}`}
-                    >
+                    <span className={`tracking-trip-status ${trip.trip_status}`}>
                       {trip.trip_status === "in_progress"
                         ? "In Progress"
                         : "Scheduled"}
@@ -379,9 +532,7 @@ function LiveTracking() {
                       <div>
                         <span>Route</span>
                         <strong>{trip.source_location || "—"}</strong>
-                        <small>
-                          To: {trip.destination_location || "—"}
-                        </small>
+                        <small>To: {trip.destination_location || "—"}</small>
                       </div>
                     </div>
 
@@ -424,9 +575,7 @@ function LiveTracking() {
 
                         <button
                           className="tracking-map-btn"
-                          onClick={() =>
-                            openMap(trip.latitude, trip.longitude)
-                          }
+                          onClick={() => openMap(trip.latitude, trip.longitude)}
                         >
                           <ExternalLink size={15} />
                           Open Map
@@ -510,18 +659,13 @@ function LiveTracking() {
               ) : (
                 <div className="tracking-history-list">
                   {history.map((item) => (
-                    <div
-                      className="tracking-history-item"
-                      key={item.tracking_id}
-                    >
+                    <div className="tracking-history-item" key={item.tracking_id}>
                       <div className="tracking-history-marker">
                         <MapPin size={16} />
                       </div>
 
                       <div className="tracking-history-info">
-                        <strong>
-                          {formatDate(item.recorded_at)}
-                        </strong>
+                        <strong>{formatDate(item.recorded_at)}</strong>
                         <span>
                           Latitude: {formatCoordinate(item.latitude)}
                         </span>
@@ -532,9 +676,7 @@ function LiveTracking() {
 
                       <button
                         className="tracking-history-map-btn"
-                        onClick={() =>
-                          openMap(item.latitude, item.longitude)
-                        }
+                        onClick={() => openMap(item.latitude, item.longitude)}
                         title="Open this location on map"
                       >
                         <ExternalLink size={16} />
@@ -546,10 +688,7 @@ function LiveTracking() {
             </div>
 
             <div className="tracking-modal-footer">
-              <button
-                className="tracking-close-btn"
-                onClick={closeHistory}
-              >
+              <button className="tracking-close-btn" onClick={closeHistory}>
                 Close
               </button>
             </div>

@@ -28,15 +28,19 @@ const menuItems = [
 ];
 
 function Sidebar({ activePage, setActivePage, onLogout }) {
-  const currentUser = JSON.parse(
-    sessionStorage.getItem("midc_tms_user") || "{}"
-  );
+  const currentUser = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("midc_tms_user") || "{}");
+    } catch {
+      return {};
+    }
+  })();
 
   const userRole = currentUser.role || "staff";
 
-  // Show User Management only to Admin
+  // Settings and User Management are restricted to Admin.
   const visibleMenuItems = menuItems.filter((item) => {
-    if (item.name === "User Management") {
+    if (item.name === "User Management" || item.name === "Settings") {
       return userRole === "admin";
     }
 

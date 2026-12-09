@@ -1,7 +1,6 @@
+
 import { apiFetch } from "../utils/api";
-
 import { useCallback, useEffect, useMemo, useState } from "react";
-
 import {
   Users,
   Search,
@@ -15,10 +14,8 @@ import {
   Pencil,
   Power,
   Phone,
-  IdCard,
   CalendarDays
 } from "lucide-react";
-
 import "./Drivers.css";
 
 const API_URL = "http://localhost:5000/api/drivers";
@@ -97,7 +94,19 @@ function Drivers() {
   const [formError, setFormError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Fetch drivers
+  // Read logged-in user's role.
+  const currentUser = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("midc_tms_user") || "{}");
+    } catch {
+      return {};
+    }
+  })();
+
+  const canManageDrivers =
+    currentUser.role === "admin" || currentUser.role === "manager";
+
+  // Fetch drivers.
   const fetchDrivers = useCallback(async () => {
     try {
       setLoading(true);
@@ -123,26 +132,30 @@ function Drivers() {
     fetchDrivers();
   }, [fetchDrivers]);
 
-  // Handle form input
+  // Handle form input.
   const handleInputChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData(previous => ({
+    setFormData((previous) => ({
       ...previous,
       [name]: value
     }));
   };
 
-  // Open add form
+  // Open add form.
   const openAddForm = () => {
+    if (!canManageDrivers) return;
+
     setEditingDriver(null);
     setFormData({ ...initialForm });
     setFormError("");
     setShowForm(true);
   };
 
-  // Open edit form
+  // Open edit form.
   const openEditForm = (driver) => {
+    if (!canManageDrivers) return;
+
     setEditingDriver(driver);
 
     setFormData({
@@ -157,7 +170,7 @@ function Drivers() {
     setShowForm(true);
   };
 
-  // Close form
+  // Close form.
   const closeForm = () => {
     if (saving) return;
 
@@ -167,9 +180,12 @@ function Drivers() {
     setFormError("");
   };
 
-  // Add or update driver
+  // Add or update driver.
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!canManageDrivers) return;
+
     setFormError("");
 
     if (
@@ -237,9 +253,9 @@ function Drivers() {
       if (!response.ok || !result.success) {
         throw new Error(
           result.message ||
-          (isEditing
-            ? "Unable to update driver"
-            : "Unable to add driver")
+            (isEditing
+              ? "Unable to update driver"
+              : "Unable to add driver")
         );
       }
 
@@ -262,8 +278,10 @@ function Drivers() {
     }
   };
 
-  // Deactivate driver
+  // Deactivate driver.
   const handleDeactivate = async (driver) => {
+    if (!canManageDrivers) return;
+
     if (
       driver.status === "inactive" ||
       driver.status === "on_trip"
@@ -308,7 +326,7 @@ function Drivers() {
     }
   };
 
-  // Statistics
+  // Statistics.
   const statistics = [
     {
       title: "Total Drivers",
@@ -317,31 +335,31 @@ function Drivers() {
     },
     {
       title: "Available",
-      value: drivers.filter(d => d.status === "available").length,
+      value: drivers.filter((d) => d.status === "available").length,
       icon: CheckCircle
     },
     {
       title: "On Trip",
-      value: drivers.filter(d => d.status === "on_trip").length,
+      value: drivers.filter((d) => d.status === "on_trip").length,
       icon: Activity
     },
     {
       title: "Inactive",
-      value: drivers.filter(d => d.status === "inactive").length,
+      value: drivers.filter((d) => d.status === "inactive").length,
       icon: Ban
     }
   ];
 
-  // Search and filter
+  // Search and filter.
   const filteredDrivers = useMemo(() => {
-    return drivers.filter(driver => {
+    return drivers.filter((driver) => {
       const searchText = search.toLowerCase();
 
       const matchesSearch = [
         driver.driver_name,
         driver.phone,
         driver.license_number
-      ].some(value =>
+      ].some((value) =>
         String(value || "").toLowerCase().includes(searchText)
       );
 
@@ -365,8 +383,6 @@ function Drivers() {
 
   return (
     <div className="dashboard drivers-page">
-
-      {/* Page heading */}
       <div className="page-heading drivers-heading">
         <div>
           <h1>Driver Management</h1>
@@ -383,30 +399,36 @@ function Drivers() {
             Refresh
           </button>
 
-          <button
-            className="add-driver-btn"
-            onClick={openAddForm}
-          >
-            <Plus size={17} />
-            Add Driver
-          </button>
+          {canManageDrivers && (
+            <button
+              className="add-driver-btn"
+              onClick={openAddForm}
+            >
+              <Plus size={17} />
+              Add Driver
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Messages */}
+      {!canManageDrivers && (
+        <div className="driver-success">
+          Staff access: You can view, search and filter driver records.
+          Driver management actions are restricted.
+        </div>
+      )}
+
       {successMessage && (
         <div className="driver-success">
           {successMessage}
-
           <button onClick={() => setSuccessMessage("")}>
             <X size={15} />
           </button>
         </div>
       )}
 
-      {/* Statistics */}
       <div className="driver-stats-grid">
-        {statistics.map(item => {
+        {statistics.map((item) => {
           const Icon = item.icon;
 
           return (
@@ -422,9 +444,7 @@ function Drivers() {
         })}
       </div>
 
-      {/* Drivers table */}
       <div className="driver-table-section">
-
         <div className="driver-section-heading">
           <div>
             <h2>All Drivers</h2>
@@ -436,9 +456,7 @@ function Drivers() {
           </div>
         </div>
 
-        {/* Search and filter */}
         <div className="driver-toolbar">
-
           <div className="driver-search">
             <Search size={18} />
 
@@ -446,14 +464,14 @@ function Drivers() {
               type="text"
               placeholder="Search name, phone or licence number..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
           <select
             className="driver-filter"
             value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
+            onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="all">All Statuses</option>
             <option value="available">Available</option>
@@ -471,7 +489,6 @@ function Drivers() {
 
         <div className="driver-table-wrapper">
           <table className="driver-table">
-
             <thead>
               <tr>
                 <th>Driver ID</th>
@@ -485,7 +502,6 @@ function Drivers() {
             </thead>
 
             <tbody>
-
               {!loading && !error && filteredDrivers.length === 0 && (
                 <tr>
                   <td colSpan="7" className="driver-empty">
@@ -499,19 +515,20 @@ function Drivers() {
 
                     <p>
                       {drivers.length === 0
-                        ? "Add your first driver to manage your fleet."
+                        ? canManageDrivers
+                          ? "Add your first driver to manage your fleet."
+                          : "No driver records are available."
                         : "Try changing your search or status filter."}
                     </p>
                   </td>
                 </tr>
               )}
 
-              {filteredDrivers.map(driver => {
+              {filteredDrivers.map((driver) => {
                 const licence = getLicenseStatus(driver.license_expiry);
 
                 return (
                   <tr key={driver.driver_id}>
-
                     <td>#{driver.driver_id}</td>
 
                     <td className="driver-name">
@@ -530,7 +547,9 @@ function Drivers() {
                     <td>
                       <div className="driver-expiry">
                         <span>{formatDate(driver.license_expiry)}</span>
-                        <span className={`driver-license-badge ${licence.className}`}>
+                        <span
+                          className={`driver-license-badge ${licence.className}`}
+                        >
                           {licence.label}
                         </span>
                       </div>
@@ -546,64 +565,64 @@ function Drivers() {
 
                     <td>
                       <div className="driver-action-buttons">
+                        {canManageDrivers ? (
+                          <>
+                            <button
+                              type="button"
+                              className="edit-driver-btn"
+                              onClick={() => openEditForm(driver)}
+                              disabled={actionLoadingId === driver.driver_id}
+                              title="Edit Driver"
+                            >
+                              <Pencil size={15} />
+                              Edit
+                            </button>
 
-                        <button
-                          type="button"
-                          className="edit-driver-btn"
-                          onClick={() => openEditForm(driver)}
-                          disabled={actionLoadingId === driver.driver_id}
-                          title="Edit Driver"
-                        >
-                          <Pencil size={15} />
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          className="deactivate-driver-btn"
-                          onClick={() => handleDeactivate(driver)}
-                          disabled={
-                            driver.status === "inactive" ||
-                            driver.status === "on_trip" ||
-                            actionLoadingId === driver.driver_id
-                          }
-                          title={
-                            driver.status === "on_trip"
-                              ? "Driver is currently on a trip"
-                              : "Deactivate Driver"
-                          }
-                        >
-                          <Power size={15} />
-                          {actionLoadingId === driver.driver_id
-                            ? "Processing..."
-                            : driver.status === "inactive"
-                              ? "Inactive"
-                              : "Deactivate"}
-                        </button>
-
+                            <button
+                              type="button"
+                              className="deactivate-driver-btn"
+                              onClick={() => handleDeactivate(driver)}
+                              disabled={
+                                driver.status === "inactive" ||
+                                driver.status === "on_trip" ||
+                                actionLoadingId === driver.driver_id
+                              }
+                              title={
+                                driver.status === "on_trip"
+                                  ? "Driver is currently on a trip"
+                                  : "Deactivate Driver"
+                              }
+                            >
+                              <Power size={15} />
+                              {actionLoadingId === driver.driver_id
+                                ? "Processing..."
+                                : driver.status === "inactive"
+                                  ? "Inactive"
+                                  : "Deactivate"}
+                            </button>
+                          </>
+                        ) : (
+                          <span>View Only</span>
+                        )}
                       </div>
                     </td>
-
                   </tr>
                 );
               })}
-
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Add/Edit modal */}
-      {showForm && (
+      {showForm && canManageDrivers && (
         <div
           className="driver-modal-overlay"
           onClick={closeForm}
         >
           <div
             className="driver-modal"
-            onClick={e => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
           >
-
             <div className="driver-modal-header">
               <div>
                 <h2>
@@ -628,9 +647,7 @@ function Drivers() {
             </div>
 
             <form onSubmit={handleSubmit}>
-
               <div className="driver-form-grid">
-
                 <div className="driver-form-group full-width">
                   <label>Driver Name *</label>
 
@@ -702,7 +719,6 @@ function Drivers() {
                     </select>
                   </div>
                 )}
-
               </div>
 
               {formError && (
@@ -712,7 +728,6 @@ function Drivers() {
               )}
 
               <div className="driver-form-actions">
-
                 <button
                   type="button"
                   className="driver-cancel-btn"
@@ -735,14 +750,11 @@ function Drivers() {
                       ? "Update Driver"
                       : "Save Driver"}
                 </button>
-
               </div>
-
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 }

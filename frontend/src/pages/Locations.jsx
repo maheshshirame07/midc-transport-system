@@ -41,6 +41,16 @@ const locationTypes = [
 ];
 
 function Locations() {
+  const currentUser = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("midc_tms_user") || "{}");
+    } catch {
+      return {};
+    }
+  })();
+  const canManageLocations =
+    currentUser.role === "admin" || currentUser.role === "manager";
+
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -287,13 +297,15 @@ function Locations() {
             Refresh
           </button>
 
-          <button
-            className="add-location-btn"
-            onClick={openAddForm}
-          >
-            <Plus size={17} />
-            Add Location
-          </button>
+          {canManageLocations && (
+            <button
+              className="add-location-btn"
+              onClick={openAddForm}
+            >
+              <Plus size={17} />
+              Add Location
+            </button>
+          )}
         </div>
       </div>
 
@@ -386,14 +398,14 @@ function Locations() {
                 <th>State</th>
                 <th>Address</th>
                 <th>Coordinates</th>
-                <th>Actions</th>
+                {canManageLocations && <th>Actions</th>}
               </tr>
             </thead>
 
             <tbody>
               {!loading && !error && filteredLocations.length === 0 && (
                 <tr>
-                  <td colSpan="8" className="location-empty">
+                  <td colSpan={canManageLocations ? 8 : 7} className="location-empty">
                     <MapPin size={35} />
 
                     <h3>
@@ -441,17 +453,19 @@ function Locations() {
                       : "Not provided"}
                   </td>
 
-                  <td>
-                    <button
-                      type="button"
-                      className="edit-location-btn"
-                      onClick={() => openEditForm(location)}
-                      title="Edit Location"
-                    >
-                      <Pencil size={15} />
-                      Edit
-                    </button>
-                  </td>
+                  {canManageLocations && (
+                    <td>
+                      <button
+                        type="button"
+                        className="edit-location-btn"
+                        onClick={() => openEditForm(location)}
+                        title="Edit Location"
+                      >
+                        <Pencil size={15} />
+                        Edit
+                      </button>
+                    </td>
+                  )}
 
                 </tr>
               ))}
@@ -461,7 +475,7 @@ function Locations() {
       </div>
 
       {/* Add/Edit modal */}
-      {showForm && (
+      {canManageLocations && showForm && (
         <div
           className="location-modal-overlay"
           onClick={closeForm}

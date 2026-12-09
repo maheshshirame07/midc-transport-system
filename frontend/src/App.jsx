@@ -171,7 +171,11 @@ function App() {
         return <Reports />;
 
       case "Settings":
-        return <Settings />;
+        return currentUser.role === "admin" ? (
+          <Settings />
+        ) : (
+          <Dashboard />
+        );
 
       case "User Management":
         return currentUser.role === "admin" ? (

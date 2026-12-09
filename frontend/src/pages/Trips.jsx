@@ -1,6 +1,7 @@
-import { apiFetch } from "../utils/api";
 
+import { apiFetch } from "../utils/api";
 import { useCallback, useEffect, useMemo, useState } from "react";
+
 import {
   Search,
   RefreshCw,
@@ -86,6 +87,21 @@ function dateForApi(value) {
 }
 
 function Trips() {
+  // Role-based permissions
+  const currentUser = useMemo(() => {
+    try {
+      return JSON.parse(
+        sessionStorage.getItem("midc_tms_user") || "null"
+      );
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const userRole = currentUser?.role || "staff";
+  const canManageTrips =
+    userRole === "admin" || userRole === "manager";
+
   // Main trip data
   const [trips, setTrips] = useState([]);
   const [vehicles, setVehicles] = useState([]);
@@ -132,11 +148,11 @@ function Trips() {
       ];
 
       const responses = await Promise.all(
-        endpoints.map((url) => apiFetch(url))
+        endpoints.map(url => apiFetch(url))
       );
 
       const results = await Promise.all(
-        responses.map(async (response) => {
+        responses.map(async response => {
           const data = await response.json();
 
           if (!response.ok) {
@@ -168,16 +184,16 @@ function Trips() {
   const stats = useMemo(() => ({
     total: trips.length,
     scheduled: trips.filter(
-      (trip) => trip.trip_status === "scheduled"
+      trip => trip.trip_status === "scheduled"
     ).length,
     active: trips.filter(
-      (trip) => trip.trip_status === "in_progress"
+      trip => trip.trip_status === "in_progress"
     ).length,
     completed: trips.filter(
-      (trip) => trip.trip_status === "completed"
+      trip => trip.trip_status === "completed"
     ).length,
     cancelled: trips.filter(
-      (trip) => trip.trip_status === "cancelled"
+      trip => trip.trip_status === "cancelled"
     ).length
   }), [trips]);
 
@@ -185,7 +201,7 @@ function Trips() {
   const filteredTrips = useMemo(() => {
     const term = search.toLowerCase().trim();
 
-    return trips.filter((trip) => {
+    return trips.filter(trip => {
       const matchesStatus =
         statusFilter === "all" ||
         trip.trip_status === statusFilter;
@@ -197,44 +213,44 @@ function Trips() {
         trip.source_name,
         trip.destination_name,
         trip.cargo_description
-      ]
-        .join(" ")
-        .toLowerCase();
+      ].join(" ").toLowerCase();
 
       return matchesStatus && searchable.includes(term);
     });
   }, [trips, search, statusFilter]);
 
   // Available vehicle and driver options
-  const availableVehicles = vehicles.filter(
-    (vehicle) =>
-      vehicle.status === "available" ||
-      (
-        editingTrip &&
-        Number(vehicle.vehicle_id) === Number(editingTrip.vehicle_id)
-      )
+  const availableVehicles = vehicles.filter(vehicle =>
+    vehicle.status === "available" ||
+    (
+      editingTrip &&
+      Number(vehicle.vehicle_id) === Number(editingTrip.vehicle_id)
+    )
   );
 
-  const availableDrivers = drivers.filter(
-    (driver) =>
-      driver.status === "available" ||
-      (
-        editingTrip &&
-        Number(driver.driver_id) === Number(editingTrip.driver_id)
-      )
+  const availableDrivers = drivers.filter(driver =>
+    driver.status === "available" ||
+    (
+      editingTrip &&
+      Number(driver.driver_id) === Number(editingTrip.driver_id)
+    )
   );
 
   // Open Add Trip modal
   const openAddModal = () => {
+    if (!canManageTrips) return;
+
     setEditingTrip(null);
-    setForm(emptyForm);
+    setForm({ ...emptyForm });
     setError("");
     setNotice("");
     setModalOpen(true);
   };
 
   // Open Edit Trip modal
-  const openEditModal = (trip) => {
+  const openEditModal = trip => {
+    if (!canManageTrips) return;
+
     setEditingTrip(trip);
 
     setForm({
@@ -257,22 +273,28 @@ function Trips() {
 
     setModalOpen(false);
     setEditingTrip(null);
-    setForm(emptyForm);
+    setForm({ ...emptyForm });
     setError("");
   };
 
-  const updateField = (event) => {
+  const updateField = event => {
     const { name, value } = event.target;
 
-    setForm((previous) => ({
+    setForm(previous => ({
       ...previous,
       [name]: value
     }));
   };
 
   // Create or update trip
-  const saveTrip = async (event) => {
+  const saveTrip = async event => {
     event.preventDefault();
+
+    if (!canManageTrips) {
+      setError("You do not have permission to manage trips.");
+      return;
+    }
+
     setError("");
 
     if (
@@ -287,9 +309,7 @@ function Trips() {
       return;
     }
 
-    if (
-      form.source_location_id === form.destination_location_id
-    ) {
+    if (form.source_location_id === form.destination_location_id) {
       setError("Source and destination must be different.");
       return;
     }
@@ -336,7 +356,7 @@ function Trips() {
 
       setModalOpen(false);
       setEditingTrip(null);
-      setForm(emptyForm);
+      setForm({ ...emptyForm });
       setNotice(result.message || "Trip saved successfully.");
 
       await loadData();
@@ -349,6 +369,8 @@ function Trips() {
 
   // Change trip status
   const changeStatus = async (trip, nextStatus) => {
+    if (!canManageTrips) return;
+
     const actionLabels = {
       in_progress: "start",
       completed: "complete",
@@ -356,6 +378,8 @@ function Trips() {
     };
 
     const action = actionLabels[nextStatus];
+
+    if (!action) return;
 
     if (
       !window.confirm(
@@ -397,12 +421,8 @@ function Trips() {
     }
   };
 
-  // -----------------------------
-  // TRIP STOPS MANAGEMENT
-  // -----------------------------
-
   // Load stops of selected trip
-  const loadStops = async (tripId) => {
+  const loadStops = async tripId => {
     setStopsLoading(true);
     setStopError("");
 
@@ -427,12 +447,12 @@ function Trips() {
     }
   };
 
-  // Open stops modal
-  const openStopsModal = async (trip) => {
+  // Open stops modal for viewing or managing
+  const openStopsModal = async trip => {
     setSelectedTrip(trip);
     setTripStops([]);
     setEditingStop(null);
-    setStopForm(emptyStopForm);
+    setStopForm({ ...emptyStopForm });
     setStopError("");
     setStopsModalOpen(true);
 
@@ -447,22 +467,24 @@ function Trips() {
     setSelectedTrip(null);
     setTripStops([]);
     setEditingStop(null);
-    setStopForm(emptyStopForm);
+    setStopForm({ ...emptyStopForm });
     setStopError("");
   };
 
   // Update stop form
-  const updateStopField = (event) => {
+  const updateStopField = event => {
     const { name, value } = event.target;
 
-    setStopForm((previous) => ({
+    setStopForm(previous => ({
       ...previous,
       [name]: value
     }));
   };
 
   // Edit existing stop
-  const editStop = (stop) => {
+  const editStop = stop => {
+    if (!canManageTrips) return;
+
     setEditingStop(stop);
 
     setStopForm({
@@ -478,14 +500,22 @@ function Trips() {
 
   // Reset stop form
   const resetStopForm = () => {
+    if (!canManageTrips) return;
+
     setEditingStop(null);
-    setStopForm(emptyStopForm);
+    setStopForm({ ...emptyStopForm });
     setStopError("");
   };
 
   // Add or update stop
-  const saveStop = async (event) => {
+  const saveStop = async event => {
     event.preventDefault();
+
+    if (!canManageTrips) {
+      setStopError("You do not have permission to manage trip stops.");
+      return;
+    }
+
     setStopError("");
 
     if (!selectedTrip) return;
@@ -544,7 +574,7 @@ function Trips() {
         );
       }
 
-      setStopForm(emptyStopForm);
+      setStopForm({ ...emptyStopForm });
       setEditingStop(null);
 
       await loadStops(selectedTrip.trip_id);
@@ -556,8 +586,8 @@ function Trips() {
   };
 
   // Delete stop
-  const deleteStop = async (stop) => {
-    if (!selectedTrip) return;
+  const deleteStop = async stop => {
+    if (!canManageTrips || !selectedTrip) return;
 
     if (
       !window.confirm(
@@ -591,7 +621,7 @@ function Trips() {
         editingStop.stop_id === stop.stop_id
       ) {
         setEditingStop(null);
-        setStopForm(emptyStopForm);
+        setStopForm({ ...emptyStopForm });
       }
 
       await loadStops(selectedTrip.trip_id);
@@ -629,15 +659,24 @@ function Trips() {
             Refresh
           </button>
 
-          <button
-            className="trip-btn trip-btn-primary"
-            onClick={openAddModal}
-          >
-            <Plus size={18} />
-            Create Trip
-          </button>
+          {canManageTrips && (
+            <button
+              className="trip-btn trip-btn-primary"
+              onClick={openAddModal}
+            >
+              <Plus size={18} />
+              Create Trip
+            </button>
+          )}
         </div>
       </div>
+
+      {!canManageTrips && (
+        <div className="trip-alert">
+          You are logged in as Staff. You can view trips and route stops,
+          but only Admin and Manager can create or modify trips.
+        </div>
+      )}
 
       {/* ALERTS */}
       {error && !modalOpen && (
@@ -719,16 +758,14 @@ function Trips() {
               type="text"
               placeholder="Search trip, vehicle, driver or location..."
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={event => setSearch(event.target.value)}
             />
           </div>
 
           <select
             className="trip-filter"
             value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value)
-            }
+            onChange={event => setStatusFilter(event.target.value)}
           >
             <option value="all">All Statuses</option>
             <option value="scheduled">Scheduled</option>
@@ -768,12 +805,12 @@ function Trips() {
                     <Route size={30} />
                     <strong>No trips found</strong>
                     <span>
-                      Create a trip or change your search filter.
+                      Change your search or status filter.
                     </span>
                   </td>
                 </tr>
               ) : (
-                filteredTrips.map((trip) => (
+                filteredTrips.map(trip => (
 
                   <tr key={trip.trip_id}>
 
@@ -842,7 +879,7 @@ function Trips() {
                           trip.trip_status
                         ) && (
                           <button
-                            title="Manage trip stops"
+                            title="View trip stops"
                             className="trip-icon-btn stops"
                             onClick={() => openStopsModal(trip)}
                           >
@@ -850,49 +887,51 @@ function Trips() {
                           </button>
                         )}
 
-                        {trip.trip_status === "scheduled" && (
-                          <>
-                            <button
-                              title="Edit trip"
-                              className="trip-icon-btn edit"
-                              onClick={() => openEditModal(trip)}
-                            >
-                              <Pencil size={16} />
-                            </button>
+                        {canManageTrips &&
+                          trip.trip_status === "scheduled" && (
+                            <>
+                              <button
+                                title="Edit trip"
+                                className="trip-icon-btn edit"
+                                onClick={() => openEditModal(trip)}
+                              >
+                                <Pencil size={16} />
+                              </button>
 
+                              <button
+                                title="Start trip"
+                                className="trip-icon-btn start"
+                                onClick={() =>
+                                  changeStatus(trip, "in_progress")
+                                }
+                              >
+                                <Play size={16} />
+                              </button>
+
+                              <button
+                                title="Cancel trip"
+                                className="trip-icon-btn cancel"
+                                onClick={() =>
+                                  changeStatus(trip, "cancelled")
+                                }
+                              >
+                                <Ban size={16} />
+                              </button>
+                            </>
+                          )}
+
+                        {canManageTrips &&
+                          trip.trip_status === "in_progress" && (
                             <button
-                              title="Start trip"
-                              className="trip-icon-btn start"
+                              title="Complete trip"
+                              className="trip-icon-btn complete"
                               onClick={() =>
-                                changeStatus(trip, "in_progress")
+                                changeStatus(trip, "completed")
                               }
                             >
-                              <Play size={16} />
+                              <CheckCircle size={17} />
                             </button>
-
-                            <button
-                              title="Cancel trip"
-                              className="trip-icon-btn cancel"
-                              onClick={() =>
-                                changeStatus(trip, "cancelled")
-                              }
-                            >
-                              <Ban size={16} />
-                            </button>
-                          </>
-                        )}
-
-                        {trip.trip_status === "in_progress" && (
-                          <button
-                            title="Complete trip"
-                            className="trip-icon-btn complete"
-                            onClick={() =>
-                              changeStatus(trip, "completed")
-                            }
-                          >
-                            <CheckCircle size={17} />
-                          </button>
-                        )}
+                          )}
 
                         {(
                           trip.trip_status === "completed" ||
@@ -902,6 +941,15 @@ function Trips() {
                             Closed
                           </span>
                         )}
+
+                        {!canManageTrips &&
+                          !["completed", "cancelled"].includes(
+                            trip.trip_status
+                          ) && (
+                            <span className="trip-closed-label">
+                              View only
+                            </span>
+                          )}
 
                       </div>
                     </td>
@@ -922,10 +970,10 @@ function Trips() {
       </div>
 
       {/* ADD / EDIT TRIP MODAL */}
-      {modalOpen && (
+      {modalOpen && canManageTrips && (
         <div
           className="trip-modal-overlay"
-          onMouseDown={(event) => {
+          onMouseDown={event => {
             if (event.target === event.currentTarget) {
               closeModal();
             }
@@ -979,7 +1027,7 @@ function Trips() {
                   >
                     <option value="">Select vehicle</option>
 
-                    {availableVehicles.map((vehicle) => (
+                    {availableVehicles.map(vehicle => (
                       <option
                         key={vehicle.vehicle_id}
                         value={vehicle.vehicle_id}
@@ -1004,7 +1052,7 @@ function Trips() {
                   >
                     <option value="">Select driver</option>
 
-                    {availableDrivers.map((driver) => (
+                    {availableDrivers.map(driver => (
                       <option
                         key={driver.driver_id}
                         value={driver.driver_id}
@@ -1029,7 +1077,7 @@ function Trips() {
                   >
                     <option value="">Select source</option>
 
-                    {locations.map((location) => (
+                    {locations.map(location => (
                       <option
                         key={location.location_id}
                         value={location.location_id}
@@ -1054,7 +1102,7 @@ function Trips() {
                   >
                     <option value="">Select destination</option>
 
-                    {locations.map((location) => (
+                    {locations.map(location => (
                       <option
                         key={location.location_id}
                         value={location.location_id}
@@ -1150,7 +1198,7 @@ function Trips() {
                   TRIP ROUTE PLANNING
                 </span>
 
-                <h2>Manage Trip Stops</h2>
+                <h2>Trip Stops</h2>
 
                 <p className="stops-trip-subtitle">
                   Trip #{selectedTrip.trip_id} ·{" "}
@@ -1179,7 +1227,7 @@ function Trips() {
                 <div>
                   <h3>Route Stops</h3>
                   <p>
-                    Add pickup, drop-off and intermediate locations.
+                    Pickup, drop-off and intermediate locations.
                   </p>
                 </div>
 
@@ -1196,14 +1244,16 @@ function Trips() {
                 <div className="stops-empty">
                   <MapPin size={28} />
                   <strong>No stops added yet</strong>
-                  <span>
-                    Use the form below to add the first stop.
-                  </span>
+                  {canManageTrips && (
+                    <span>
+                      Use the form below to add the first stop.
+                    </span>
+                  )}
                 </div>
               ) : (
                 <div className="stops-list">
 
-                  {tripStops.map((stop) => (
+                  {tripStops.map(stop => (
                     <div
                       className="stop-item"
                       key={stop.stop_id}
@@ -1234,138 +1284,149 @@ function Trips() {
                         </small>
                       </div>
 
-                      <div className="stop-actions">
-                        <button
-                          className="trip-icon-btn edit"
-                          title="Edit stop"
-                          onClick={() => editStop(stop)}
-                        >
-                          <Pencil size={15} />
-                        </button>
+                      {canManageTrips && (
+                        <div className="stop-actions">
+                          <button
+                            className="trip-icon-btn edit"
+                            title="Edit stop"
+                            onClick={() => editStop(stop)}
+                          >
+                            <Pencil size={15} />
+                          </button>
 
-                        <button
-                          className="trip-icon-btn cancel"
-                          title="Delete stop"
-                          onClick={() => deleteStop(stop)}
-                          disabled={stopDeleting}
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
+                          <button
+                            className="trip-icon-btn cancel"
+                            title="Delete stop"
+                            onClick={() => deleteStop(stop)}
+                            disabled={stopDeleting}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ))}
 
                 </div>
               )}
 
-              <div className="stop-form-heading">
-                <h3>
-                  {editingStop ? "Edit Stop" : "Add New Stop"}
-                </h3>
+              {canManageTrips ? (
+                <>
+                  <div className="stop-form-heading">
+                    <h3>
+                      {editingStop ? "Edit Stop" : "Add New Stop"}
+                    </h3>
 
-                {editingStop && (
-                  <button
-                    className="stop-reset-btn"
-                    type="button"
-                    onClick={resetStopForm}
-                  >
-                    Cancel editing
-                  </button>
-                )}
-              </div>
-
-              <form className="stop-form" onSubmit={saveStop}>
-
-                <label>
-                  <span>Location *</span>
-
-                  <select
-                    name="location_id"
-                    value={stopForm.location_id}
-                    onChange={updateStopField}
-                    required
-                  >
-                    <option value="">Select location</option>
-
-                    {locations.map((location) => (
-                      <option
-                        key={location.location_id}
-                        value={location.location_id}
+                    {editingStop && (
+                      <button
+                        className="stop-reset-btn"
+                        type="button"
+                        onClick={resetStopForm}
                       >
-                        {location.location_name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                        Cancel editing
+                      </button>
+                    )}
+                  </div>
 
-                <label>
-                  <span>Stop Sequence *</span>
+                  <form className="stop-form" onSubmit={saveStop}>
 
-                  <input
-                    type="number"
-                    name="stop_sequence"
-                    min="1"
-                    step="1"
-                    value={stopForm.stop_sequence}
-                    onChange={updateStopField}
-                    placeholder="Example: 1"
-                    required
-                  />
-                </label>
+                    <label>
+                      <span>Location *</span>
 
-                <label>
-                  <span>Stop Type *</span>
+                      <select
+                        name="location_id"
+                        value={stopForm.location_id}
+                        onChange={updateStopField}
+                        required
+                      >
+                        <option value="">Select location</option>
 
-                  <select
-                    name="stop_type"
-                    value={stopForm.stop_type}
-                    onChange={updateStopField}
-                  >
-                    <option value="pickup">Pickup</option>
-                    <option value="waypoint">Waypoint</option>
-                    <option value="dropoff">Drop-off</option>
-                  </select>
-                </label>
+                        {locations.map(location => (
+                          <option
+                            key={location.location_id}
+                            value={location.location_id}
+                          >
+                            {location.location_name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
 
-                <label>
-                  <span>Arrival Time</span>
+                    <label>
+                      <span>Stop Sequence *</span>
 
-                  <input
-                    type="datetime-local"
-                    name="arrival_time"
-                    value={stopForm.arrival_time}
-                    onChange={updateStopField}
-                  />
-                </label>
+                      <input
+                        type="number"
+                        name="stop_sequence"
+                        min="1"
+                        step="1"
+                        value={stopForm.stop_sequence}
+                        onChange={updateStopField}
+                        placeholder="Example: 1"
+                        required
+                      />
+                    </label>
 
-                <label>
-                  <span>Departure Time</span>
+                    <label>
+                      <span>Stop Type *</span>
 
-                  <input
-                    type="datetime-local"
-                    name="departure_time"
-                    value={stopForm.departure_time}
-                    onChange={updateStopField}
-                  />
-                </label>
+                      <select
+                        name="stop_type"
+                        value={stopForm.stop_type}
+                        onChange={updateStopField}
+                      >
+                        <option value="pickup">Pickup</option>
+                        <option value="waypoint">Waypoint</option>
+                        <option value="dropoff">Drop-off</option>
+                      </select>
+                    </label>
 
-                <div className="stop-form-actions">
-                  <button
-                    type="submit"
-                    className="trip-btn trip-btn-primary"
-                    disabled={stopSaving || stopsLoading}
-                  >
-                    <Save size={16} />
+                    <label>
+                      <span>Arrival Time</span>
 
-                    {stopSaving
-                      ? "Saving..."
-                      : editingStop
-                        ? "Update Stop"
-                        : "Add Stop"}
-                  </button>
+                      <input
+                        type="datetime-local"
+                        name="arrival_time"
+                        value={stopForm.arrival_time}
+                        onChange={updateStopField}
+                      />
+                    </label>
+
+                    <label>
+                      <span>Departure Time</span>
+
+                      <input
+                        type="datetime-local"
+                        name="departure_time"
+                        value={stopForm.departure_time}
+                        onChange={updateStopField}
+                      />
+                    </label>
+
+                    <div className="stop-form-actions">
+                      <button
+                        type="submit"
+                        className="trip-btn trip-btn-primary"
+                        disabled={stopSaving || stopsLoading}
+                      >
+                        <Save size={16} />
+
+                        {stopSaving
+                          ? "Saving..."
+                          : editingStop
+                            ? "Update Stop"
+                            : "Add Stop"}
+                      </button>
+                    </div>
+
+                  </form>
+                </>
+              ) : (
+                <div className="trip-alert">
+                  Staff access: You can view route stops but cannot add,
+                  edit or delete them.
                 </div>
-
-              </form>
+              )}
 
             </div>
           </div>

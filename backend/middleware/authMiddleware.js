@@ -74,7 +74,55 @@ function authorizeRoles(...allowedRoles) {
     };
 }
 
+
+function authorizeOperationalAccess(moduleName) {
+    return (req, res, next) => {
+        const role = req.user?.role;
+        const method = req.method.toUpperCase();
+        const routePath = req.path;
+
+        // Admin and Manager can perform all operational actions.
+        if (role === "admin" || role === "manager") {
+            return next();
+        }
+
+        // Staff can view operational records.
+        if (role === "staff" && method === "GET") {
+            return next();
+        }
+
+        // Staff can update delivery status only.
+        if (
+            role === "staff" &&
+            moduleName === "deliveries" &&
+            method === "PATCH" &&
+            /^\/\d+\/status\/?$/.test(routePath)
+        ) {
+            return next();
+        }
+
+        // Staff can submit live tracking coordinates.
+        if (
+            role === "staff" &&
+            moduleName === "tracking" &&
+            method === "POST" &&
+            routePath === "/"
+        ) {
+            return next();
+        }
+
+        return res.status(403).json({
+            success: false,
+            message: "You do not have permission to perform this action."
+        });
+    };
+}
+
 module.exports = {
     authenticateToken,
-    authorizeRoles
+    authorizeRoles,
+    authorizeOperationalAccess
 };
+
+
+

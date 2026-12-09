@@ -1,7 +1,6 @@
+
 import { apiFetch } from "../utils/api";
-
 import { useCallback, useEffect, useMemo, useState } from "react";
-
 import {
   Truck,
   Search,
@@ -16,7 +15,6 @@ import {
   Pencil,
   Power
 } from "lucide-react";
-
 import "./Vehicles.css";
 
 const API_URL = "http://localhost:5000/api/vehicles";
@@ -48,7 +46,19 @@ function Vehicles() {
   const [formError, setFormError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Fetch all vehicles
+  // Read logged-in user's role.
+  const currentUser = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("midc_tms_user") || "{}");
+    } catch {
+      return {};
+    }
+  })();
+
+  const canManageVehicles =
+    currentUser.role === "admin" || currentUser.role === "manager";
+
+  // Fetch all vehicles.
   const fetchVehicles = useCallback(async () => {
     try {
       setLoading(true);
@@ -62,11 +72,9 @@ function Vehicles() {
       }
 
       setVehicles(result.data || []);
-
     } catch (err) {
       console.error("Vehicle API error:", err);
       setError(err.message || "Backend connection failed");
-
     } finally {
       setLoading(false);
     }
@@ -76,18 +84,20 @@ function Vehicles() {
     fetchVehicles();
   }, [fetchVehicles]);
 
-  // Handle input changes
+  // Handle input changes.
   const handleInputChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData(previous => ({
+    setFormData((previous) => ({
       ...previous,
       [name]: value
     }));
   };
 
-  // Open Add Vehicle modal
+  // Open Add Vehicle modal.
   const openAddForm = () => {
+    if (!canManageVehicles) return;
+
     setEditingVehicle(null);
     setFormData({ ...initialForm });
     setFormError("");
@@ -95,8 +105,10 @@ function Vehicles() {
     setShowAddForm(true);
   };
 
-  // Open Edit Vehicle modal
+  // Open Edit Vehicle modal.
   const openEditForm = (vehicle) => {
+    if (!canManageVehicles) return;
+
     setEditingVehicle(vehicle);
 
     setFormData({
@@ -113,7 +125,7 @@ function Vehicles() {
     setShowAddForm(true);
   };
 
-  // Close modal
+  // Close modal.
   const closeForm = () => {
     if (saving) return;
 
@@ -123,9 +135,11 @@ function Vehicles() {
     setFormError("");
   };
 
-  // Add or Update Vehicle
+  // Add or Update Vehicle.
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!canManageVehicles) return;
 
     setFormError("");
     setSuccessMessage("");
@@ -134,9 +148,7 @@ function Vehicles() {
       !formData.registration_number.trim() ||
       !formData.vehicle_type.trim()
     ) {
-      setFormError(
-        "Registration number and vehicle type are required."
-      );
+      setFormError("Registration number and vehicle type are required.");
       return;
     }
 
@@ -171,7 +183,6 @@ function Vehicles() {
         capacity_unit: formData.capacity_unit
       };
 
-      // Preserve current status when editing
       if (isEditing) {
         payload.status = formData.status;
       }
@@ -189,7 +200,9 @@ function Vehicles() {
       if (!response.ok || !result.success) {
         throw new Error(
           result.message ||
-          (isEditing ? "Unable to update vehicle" : "Unable to add vehicle")
+            (isEditing
+              ? "Unable to update vehicle"
+              : "Unable to add vehicle")
         );
       }
 
@@ -204,18 +217,18 @@ function Vehicles() {
       );
 
       await fetchVehicles();
-
     } catch (err) {
       console.error("Vehicle save error:", err);
       setFormError(err.message || "Unable to save vehicle");
-
     } finally {
       setSaving(false);
     }
   };
 
-  // Safely deactivate vehicle
+  // Safely deactivate vehicle.
   const handleDeactivate = async (vehicle) => {
+    if (!canManageVehicles) return;
+
     if (
       vehicle.status === "inactive" ||
       vehicle.status === "on_trip"
@@ -254,17 +267,15 @@ function Vehicles() {
       );
 
       await fetchVehicles();
-
     } catch (err) {
       console.error("Vehicle deactivation error:", err);
       setError(err.message || "Unable to deactivate vehicle");
-
     } finally {
       setActionLoadingId(null);
     }
   };
 
-  // Vehicle statistics
+  // Vehicle statistics.
   const statistics = [
     {
       title: "Total Vehicles",
@@ -273,36 +284,36 @@ function Vehicles() {
     },
     {
       title: "Available",
-      value: vehicles.filter(v => v.status === "available").length,
+      value: vehicles.filter((v) => v.status === "available").length,
       icon: CheckCircle
     },
     {
       title: "On Trip",
-      value: vehicles.filter(v => v.status === "on_trip").length,
+      value: vehicles.filter((v) => v.status === "on_trip").length,
       icon: Activity
     },
     {
       title: "Maintenance",
-      value: vehicles.filter(v => v.status === "maintenance").length,
+      value: vehicles.filter((v) => v.status === "maintenance").length,
       icon: Wrench
     },
     {
       title: "Inactive",
-      value: vehicles.filter(v => v.status === "inactive").length,
+      value: vehicles.filter((v) => v.status === "inactive").length,
       icon: Ban
     }
   ];
 
-  // Search and filtering
+  // Search and filtering.
   const filteredVehicles = useMemo(() => {
-    return vehicles.filter(vehicle => {
+    return vehicles.filter((vehicle) => {
       const searchText = search.toLowerCase();
 
       const matchesSearch = [
         vehicle.registration_number,
         vehicle.vehicle_type,
         vehicle.model
-      ].some(value =>
+      ].some((value) =>
         String(value || "").toLowerCase().includes(searchText)
       );
 
@@ -314,7 +325,7 @@ function Vehicles() {
     });
   }, [vehicles, search, statusFilter]);
 
-  // Format vehicle status
+  // Format vehicle status.
   const formatStatus = (status) => {
     const labels = {
       available: "Available",
@@ -328,8 +339,6 @@ function Vehicles() {
 
   return (
     <div className="dashboard vehicles-page">
-
-      {/* Page heading */}
       <div className="page-heading vehicles-heading">
         <div>
           <h1>Vehicle Management</h1>
@@ -337,7 +346,6 @@ function Vehicles() {
         </div>
 
         <div className="vehicle-heading-actions">
-
           <button
             className="refresh-btn"
             onClick={fetchVehicles}
@@ -347,29 +355,34 @@ function Vehicles() {
             Refresh
           </button>
 
-          <button
-            className="add-vehicle-btn"
-            onClick={openAddForm}
-          >
-            <Plus size={17} />
-            Add Vehicle
-          </button>
-
+          {canManageVehicles && (
+            <button
+              className="add-vehicle-btn"
+              onClick={openAddForm}
+            >
+              <Plus size={17} />
+              Add Vehicle
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Success message */}
+      {!canManageVehicles && (
+        <div className="vehicle-success">
+          Staff access: You can view, search and filter vehicles.
+          Vehicle management actions are restricted.
+        </div>
+      )}
+
       {successMessage && (
         <div className="vehicle-success">
           {successMessage}
-
           <button onClick={() => setSuccessMessage("")}>
             <X size={15} />
           </button>
         </div>
       )}
 
-      {/* Statistics */}
       <div className="vehicle-stats-grid">
         {statistics.map((item) => {
           const Icon = item.icon;
@@ -387,24 +400,19 @@ function Vehicles() {
         })}
       </div>
 
-      {/* Vehicle table */}
       <div className="vehicle-table-section">
-
         <div className="vehicle-section-heading">
           <div>
             <h2>All Vehicles</h2>
             <p>
               {loading
                 ? "Loading vehicle records..."
-                : `${filteredVehicles.length} vehicle(s) found`
-              }
+                : `${filteredVehicles.length} vehicle(s) found`}
             </p>
           </div>
         </div>
 
-        {/* Search and filter */}
         <div className="vehicle-toolbar">
-
           <div className="vehicle-search">
             <Search size={18} />
 
@@ -427,7 +435,6 @@ function Vehicles() {
             <option value="maintenance">Maintenance</option>
             <option value="inactive">Inactive</option>
           </select>
-
         </div>
 
         {error && (
@@ -439,7 +446,6 @@ function Vehicles() {
 
         <div className="vehicle-table-wrapper">
           <table className="vehicle-table">
-
             <thead>
               <tr>
                 <th>Vehicle ID</th>
@@ -453,7 +459,6 @@ function Vehicles() {
             </thead>
 
             <tbody>
-
               {!loading && !error && filteredVehicles.length === 0 && (
                 <tr>
                   <td colSpan="7" className="vehicle-empty">
@@ -462,15 +467,15 @@ function Vehicles() {
                     <h3>
                       {vehicles.length === 0
                         ? "No vehicles registered yet"
-                        : "No matching vehicles found"
-                      }
+                        : "No matching vehicles found"}
                     </h3>
 
                     <p>
                       {vehicles.length === 0
-                        ? "Add your first vehicle to start managing your fleet."
-                        : "Try changing your search or status filter."
-                      }
+                        ? canManageVehicles
+                          ? "Add your first vehicle to start managing your fleet."
+                          : "No vehicle records are available."
+                        : "Try changing your search or status filter."}
                     </p>
                   </td>
                 </tr>
@@ -478,7 +483,6 @@ function Vehicles() {
 
               {filteredVehicles.map((vehicle) => (
                 <tr key={vehicle.vehicle_id}>
-
                   <td>#{vehicle.vehicle_id}</td>
 
                   <td className="registration-number">
@@ -492,8 +496,7 @@ function Vehicles() {
                   <td>
                     {vehicle.capacity ?? "-"}
                     {vehicle.capacity != null &&
-                      ` ${vehicle.capacity_unit || "TON"}`
-                    }
+                      ` ${vehicle.capacity_unit || "TON"}`}
                   </td>
 
                   <td>
@@ -506,56 +509,55 @@ function Vehicles() {
 
                   <td>
                     <div className="vehicle-action-buttons">
+                      {canManageVehicles ? (
+                        <>
+                          <button
+                            type="button"
+                            className="edit-vehicle-btn"
+                            onClick={() => openEditForm(vehicle)}
+                            disabled={actionLoadingId === vehicle.vehicle_id}
+                            title="Edit Vehicle"
+                          >
+                            <Pencil size={15} />
+                            Edit
+                          </button>
 
-                      <button
-                        type="button"
-                        className="edit-vehicle-btn"
-                        onClick={() => openEditForm(vehicle)}
-                        disabled={actionLoadingId === vehicle.vehicle_id}
-                        title="Edit Vehicle"
-                      >
-                        <Pencil size={15} />
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        className="deactivate-vehicle-btn"
-                        onClick={() => handleDeactivate(vehicle)}
-                        disabled={
-                          vehicle.status === "inactive" ||
-                          vehicle.status === "on_trip" ||
-                          actionLoadingId === vehicle.vehicle_id
-                        }
-                        title={
-                          vehicle.status === "on_trip"
-                            ? "Vehicle currently on a trip"
-                            : "Deactivate Vehicle"
-                        }
-                      >
-                        <Power size={15} />
-                        {actionLoadingId === vehicle.vehicle_id
-                          ? "Processing..."
-                          : vehicle.status === "inactive"
-                            ? "Inactive"
-                            : "Deactivate"
-                        }
-                      </button>
-
+                          <button
+                            type="button"
+                            className="deactivate-vehicle-btn"
+                            onClick={() => handleDeactivate(vehicle)}
+                            disabled={
+                              vehicle.status === "inactive" ||
+                              vehicle.status === "on_trip" ||
+                              actionLoadingId === vehicle.vehicle_id
+                            }
+                            title={
+                              vehicle.status === "on_trip"
+                                ? "Vehicle currently on a trip"
+                                : "Deactivate Vehicle"
+                            }
+                          >
+                            <Power size={15} />
+                            {actionLoadingId === vehicle.vehicle_id
+                              ? "Processing..."
+                              : vehicle.status === "inactive"
+                                ? "Inactive"
+                                : "Deactivate"}
+                          </button>
+                        </>
+                      ) : (
+                        <span>View Only</span>
+                      )}
                     </div>
                   </td>
-
                 </tr>
               ))}
-
             </tbody>
-
           </table>
         </div>
       </div>
 
-      {/* Add/Edit vehicle modal */}
-      {showAddForm && (
+      {showAddForm && canManageVehicles && (
         <div
           className="vehicle-modal-overlay"
           onClick={closeForm}
@@ -564,7 +566,6 @@ function Vehicles() {
             className="vehicle-modal"
             onClick={(e) => e.stopPropagation()}
           >
-
             <div className="vehicle-modal-header">
               <div>
                 <h2>
@@ -574,8 +575,7 @@ function Vehicles() {
                 <p>
                   {editingVehicle
                     ? "Update the vehicle information below."
-                    : "Enter the vehicle information below."
-                  }
+                    : "Enter the vehicle information below."}
                 </p>
               </div>
 
@@ -590,9 +590,7 @@ function Vehicles() {
             </div>
 
             <form onSubmit={handleSubmit}>
-
               <div className="vehicle-form-grid">
-
                 <div className="vehicle-form-group">
                   <label>Registration Number *</label>
 
@@ -679,7 +677,6 @@ function Vehicles() {
                     </select>
                   </div>
                 )}
-
               </div>
 
               {formError && (
@@ -689,7 +686,6 @@ function Vehicles() {
               )}
 
               <div className="vehicle-form-actions">
-
                 <button
                   type="button"
                   className="cancel-btn"
@@ -710,18 +706,13 @@ function Vehicles() {
                     ? "Saving..."
                     : editingVehicle
                       ? "Update Vehicle"
-                      : "Save Vehicle"
-                  }
+                      : "Save Vehicle"}
                 </button>
-
               </div>
-
             </form>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }

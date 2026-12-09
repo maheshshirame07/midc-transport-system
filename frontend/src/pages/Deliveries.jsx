@@ -1,5 +1,5 @@
-import { apiFetch } from "../utils/api";
 
+import { apiFetch } from "../utils/api";
 import { useEffect, useMemo, useState } from "react";
 import {
   Package,
@@ -11,7 +11,6 @@ import {
   Save,
   Truck,
   User,
-  MapPin,
   CalendarDays,
   Clock,
   CheckCircle,
@@ -48,25 +47,50 @@ function formatDate(value) {
 
 function statusLabel(status) {
   return status
-    ? status.replace("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
+    ? status.replace("_", " ").replace(/\b\w/g, letter => letter.toUpperCase())
     : "Unknown";
 }
 
 function Deliveries() {
+  // Role-based permissions
+  const currentUser = useMemo(() => {
+    try {
+      return JSON.parse(
+        sessionStorage.getItem("midc_tms_user") || "null"
+      );
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const userRole = currentUser?.role || "staff";
+
+  const canManageDeliveries =
+    userRole === "admin" || userRole === "manager";
+
+  // Data
   const [deliveries, setDeliveries] = useState([]);
   const [trips, setTrips] = useState([]);
+
+  // Loading states
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
 
+  // Search and filters
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  // Modal and form
   const [showModal, setShowModal] = useState(false);
   const [editingDelivery, setEditingDelivery] = useState(null);
-  const [form, setForm] = useState(initialForm);
-  const [error, setError] = useState("");
+  const [form, setForm] = useState({ ...initialForm });
 
+  // Messages
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  // Fetch deliveries and trips
   const fetchData = async () => {
     setLoading(true);
     setError("");
@@ -81,11 +105,15 @@ function Deliveries() {
       const tripResult = await tripResponse.json();
 
       if (!deliveryResponse.ok || !deliveryResult.success) {
-        throw new Error(deliveryResult.message || "Failed to load deliveries.");
+        throw new Error(
+          deliveryResult.message || "Failed to load deliveries."
+        );
       }
 
       if (!tripResponse.ok || !tripResult.success) {
-        throw new Error(tripResult.message || "Failed to load trips.");
+        throw new Error(
+          tripResult.message || "Failed to load trips."
+        );
       }
 
       setDeliveries(deliveryResult.data || []);
@@ -101,20 +129,31 @@ function Deliveries() {
     fetchData();
   }, []);
 
+  // Statistics
   const stats = useMemo(() => ({
     total: deliveries.length,
-    pending: deliveries.filter((item) => item.delivery_status === "pending").length,
-    inTransit: deliveries.filter((item) => item.delivery_status === "in_transit").length,
-    delivered: deliveries.filter((item) => item.delivery_status === "delivered").length,
-    failed: deliveries.filter((item) => item.delivery_status === "failed").length
+    pending: deliveries.filter(
+      item => item.delivery_status === "pending"
+    ).length,
+    inTransit: deliveries.filter(
+      item => item.delivery_status === "in_transit"
+    ).length,
+    delivered: deliveries.filter(
+      item => item.delivery_status === "delivered"
+    ).length,
+    failed: deliveries.filter(
+      item => item.delivery_status === "failed"
+    ).length
   }), [deliveries]);
 
+  // Search and filter
   const filteredDeliveries = useMemo(() => {
     const term = search.trim().toLowerCase();
 
-    return deliveries.filter((item) => {
+    return deliveries.filter(item => {
       const matchesStatus =
-        statusFilter === "all" || item.delivery_status === statusFilter;
+        statusFilter === "all" ||
+        item.delivery_status === statusFilter;
 
       const searchable = [
         item.delivery_id,
@@ -132,15 +171,22 @@ function Deliveries() {
     });
   }, [deliveries, search, statusFilter]);
 
+  // Open Add Delivery modal
   const openAddModal = () => {
+    if (!canManageDeliveries) return;
+
     setEditingDelivery(null);
-    setForm(initialForm);
+    setForm({ ...initialForm });
     setError("");
     setShowModal(true);
   };
 
-  const openEditModal = (delivery) => {
+  // Open Edit Delivery modal
+  const openEditModal = delivery => {
+    if (!canManageDeliveries) return;
+
     setEditingDelivery(delivery);
+
     setForm({
       trip_id: String(delivery.trip_id),
       goods_description: delivery.goods_description || "",
@@ -149,25 +195,40 @@ function Deliveries() {
       receiver_name: delivery.receiver_name || "",
       receiver_phone: delivery.receiver_phone || ""
     });
+
     setError("");
     setShowModal(true);
   };
 
+  // Close modal
   const closeModal = () => {
     if (saving) return;
+
     setShowModal(false);
     setEditingDelivery(null);
-    setForm(initialForm);
+    setForm({ ...initialForm });
     setError("");
   };
 
-  const handleChange = (event) => {
+  // Handle form changes
+  const handleChange = event => {
     const { name, value } = event.target;
-    setForm((previous) => ({ ...previous, [name]: value }));
+
+    setForm(previous => ({
+      ...previous,
+      [name]: value
+    }));
   };
 
-  const handleSubmit = async (event) => {
+  // Add or update delivery
+  const handleSubmit = async event => {
     event.preventDefault();
+
+    if (!canManageDeliveries) {
+      setError("You do not have permission to manage deliveries.");
+      return;
+    }
+
     setError("");
 
     if (!form.trip_id || !form.goods_description.trim()) {
@@ -206,22 +267,27 @@ function Deliveries() {
 
       const response = await apiFetch(url, {
         method: editingDelivery ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify(payload)
       });
 
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Unable to save delivery.");
+        throw new Error(
+          result.message || "Unable to save delivery."
+        );
       }
 
       setShowModal(false);
       setEditingDelivery(null);
-      setForm(initialForm);
+      setForm({ ...initialForm });
       setError("");
+      setNotice(result.message || "Delivery saved successfully.");
+
       await fetchData();
-      
     } catch (err) {
       setError(err.message || "Unable to save delivery.");
     } finally {
@@ -229,6 +295,7 @@ function Deliveries() {
     }
   };
 
+  // Update delivery status
   const updateStatus = async (delivery, nextStatus) => {
     const actionText = nextStatus === "in_transit"
       ? "mark this delivery as in transit"
@@ -236,27 +303,37 @@ function Deliveries() {
         ? "mark this delivery as delivered"
         : "mark this delivery as failed";
 
-    if (!window.confirm(`Are you sure you want to ${actionText}?`)) return;
+    if (!window.confirm(`Are you sure you want to ${actionText}?`)) {
+      return;
+    }
 
     setUpdatingId(delivery.delivery_id);
     setError("");
+    setNotice("");
 
     try {
       const response = await apiFetch(
         `${API_URL}/deliveries/${delivery.delivery_id}/status`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ delivery_status: nextStatus })
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            delivery_status: nextStatus
+          })
         }
       );
 
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Unable to update delivery status.");
+        throw new Error(
+          result.message || "Unable to update delivery status."
+        );
       }
 
+      setNotice(result.message || "Delivery status updated.");
       await fetchData();
     } catch (err) {
       setError(err.message || "Unable to update delivery status.");
@@ -265,7 +342,8 @@ function Deliveries() {
     }
   };
 
-  const getNextActions = (delivery) => {
+  // Available status actions
+  const getNextActions = delivery => {
     if (delivery.delivery_status === "pending") {
       return (
         <>
@@ -277,6 +355,7 @@ function Deliveries() {
           >
             <Truck size={15} /> In Transit
           </button>
+
           <button
             className="delivery-action-btn failed"
             onClick={() => updateStatus(delivery, "failed")}
@@ -300,6 +379,7 @@ function Deliveries() {
           >
             <CheckCircle size={15} /> Delivered
           </button>
+
           <button
             className="delivery-action-btn failed"
             onClick={() => updateStatus(delivery, "failed")}
@@ -312,11 +392,21 @@ function Deliveries() {
       );
     }
 
-    return <span className="delivery-complete-text">No further actions</span>;
+    return (
+      <span className="delivery-complete-text">
+        No further actions
+      </span>
+    );
   };
+
+  const availableTrips = trips.filter(trip =>
+    ["scheduled", "in_progress"].includes(trip.trip_status)
+  );
 
   return (
     <div className="deliveries-page">
+
+      {/* PAGE HEADER */}
       <div className="deliveries-header">
         <div>
           <h1>Deliveries Management</h1>
@@ -324,63 +414,136 @@ function Deliveries() {
         </div>
 
         <div className="deliveries-header-actions">
-          <button className="delivery-refresh-btn" onClick={fetchData}>
+          <button
+            className="delivery-refresh-btn"
+            onClick={fetchData}
+            disabled={loading}
+          >
             <RefreshCw size={17} /> Refresh
           </button>
-          <button className="delivery-add-btn" onClick={openAddModal}>
-            <Plus size={18} /> Add Delivery
-          </button>
+
+          {canManageDeliveries && (
+            <button
+              className="delivery-add-btn"
+              onClick={openAddModal}
+            >
+              <Plus size={18} /> Add Delivery
+            </button>
+          )}
         </div>
       </div>
 
+      {!canManageDeliveries && (
+        <div className="delivery-alert">
+          <AlertCircle size={18} />
+          <span>
+            Staff access: You can view deliveries and update their status.
+            Adding or editing deliveries is restricted to Admin and Manager.
+          </span>
+        </div>
+      )}
+
+      {/* ALERTS */}
       {error && !showModal && (
         <div className="delivery-alert">
           <AlertCircle size={18} />
           <span>{error}</span>
-          <button onClick={() => setError("")} aria-label="Dismiss error">
+          <button
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
             <X size={16} />
           </button>
         </div>
       )}
 
+      {notice && (
+        <div className="delivery-alert">
+          <CheckCircle size={18} />
+          <span>{notice}</span>
+          <button
+            onClick={() => setNotice("")}
+            aria-label="Dismiss message"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      {/* STATISTICS */}
       <div className="delivery-stats">
+
         <div className="delivery-stat-card">
-          <div className="delivery-stat-icon total"><Package /></div>
-          <div><span>Total Deliveries</span><strong>{stats.total}</strong></div>
+          <div className="delivery-stat-icon total">
+            <Package />
+          </div>
+          <div>
+            <span>Total Deliveries</span>
+            <strong>{stats.total}</strong>
+          </div>
         </div>
+
         <div className="delivery-stat-card">
-          <div className="delivery-stat-icon pending"><Clock /></div>
-          <div><span>Pending</span><strong>{stats.pending}</strong></div>
+          <div className="delivery-stat-icon pending">
+            <Clock />
+          </div>
+          <div>
+            <span>Pending</span>
+            <strong>{stats.pending}</strong>
+          </div>
         </div>
+
         <div className="delivery-stat-card">
-          <div className="delivery-stat-icon transit"><Truck /></div>
-          <div><span>In Transit</span><strong>{stats.inTransit}</strong></div>
+          <div className="delivery-stat-icon transit">
+            <Truck />
+          </div>
+          <div>
+            <span>In Transit</span>
+            <strong>{stats.inTransit}</strong>
+          </div>
         </div>
+
         <div className="delivery-stat-card">
-          <div className="delivery-stat-icon delivered"><CheckCircle /></div>
-          <div><span>Delivered</span><strong>{stats.delivered}</strong></div>
+          <div className="delivery-stat-icon delivered">
+            <CheckCircle />
+          </div>
+          <div>
+            <span>Delivered</span>
+            <strong>{stats.delivered}</strong>
+          </div>
         </div>
+
         <div className="delivery-stat-card">
-          <div className="delivery-stat-icon failed"><XCircle /></div>
-          <div><span>Failed</span><strong>{stats.failed}</strong></div>
+          <div className="delivery-stat-icon failed">
+            <XCircle />
+          </div>
+          <div>
+            <span>Failed</span>
+            <strong>{stats.failed}</strong>
+          </div>
         </div>
+
       </div>
 
+      {/* DELIVERIES TABLE */}
       <div className="deliveries-content">
+
         <div className="deliveries-toolbar">
+
           <div className="delivery-search">
             <Search size={18} />
+
             <input
               type="text"
               placeholder="Search goods, trip, receiver, vehicle..."
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={event => setSearch(event.target.value)}
             />
           </div>
 
           <select
             value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
+            onChange={event => setStatusFilter(event.target.value)}
             aria-label="Filter by delivery status"
           >
             <option value="all">All Statuses</option>
@@ -389,24 +552,38 @@ function Deliveries() {
             <option value="delivered">Delivered</option>
             <option value="failed">Failed</option>
           </select>
+
         </div>
 
         {loading ? (
           <div className="delivery-empty">
-            <RefreshCw className="delivery-loading-icon" size={25} />
+            <RefreshCw
+              className="delivery-loading-icon"
+              size={25}
+            />
             <p>Loading deliveries...</p>
           </div>
         ) : filteredDeliveries.length === 0 ? (
           <div className="delivery-empty">
             <Package size={42} />
-            <h3>{deliveries.length === 0 ? "No Deliveries Yet" : "No Matching Deliveries"}</h3>
+
+            <h3>
+              {deliveries.length === 0
+                ? "No Deliveries Yet"
+                : "No Matching Deliveries"}
+            </h3>
+
             <p>
               {deliveries.length === 0
-                ? "Add a delivery to start managing goods and receivers."
+                ? "No delivery records are available."
                 : "Try changing your search or status filter."}
             </p>
-            {deliveries.length === 0 && (
-              <button className="delivery-add-btn" onClick={openAddModal}>
+
+            {deliveries.length === 0 && canManageDeliveries && (
+              <button
+                className="delivery-add-btn"
+                onClick={openAddModal}
+              >
                 <Plus size={17} /> Add First Delivery
               </button>
             )}
@@ -414,6 +591,7 @@ function Deliveries() {
         ) : (
           <div className="deliveries-table-wrap">
             <table className="deliveries-table">
+
               <thead>
                 <tr>
                   <th>Delivery</th>
@@ -426,68 +604,98 @@ function Deliveries() {
                   <th>Actions</th>
                 </tr>
               </thead>
+
               <tbody>
-                {filteredDeliveries.map((delivery) => (
+                {filteredDeliveries.map(delivery => (
                   <tr key={delivery.delivery_id}>
+
                     <td>
-                      <strong>DEL-{String(delivery.delivery_id).padStart(4, "0")}</strong>
+                      <strong>
+                        DEL-{String(delivery.delivery_id).padStart(4, "0")}
+                      </strong>
                       <small>Trip #{delivery.trip_id}</small>
                     </td>
+
                     <td>
                       <div className="delivery-info-line">
                         <Truck size={15} />
                         {delivery.registration_number || "—"}
                       </div>
-                      <small>{delivery.driver_name || "Driver unavailable"}</small>
-                    </td>
-                    <td>
-                      <strong className="delivery-goods">{delivery.goods_description}</strong>
                       <small>
-                        {delivery.quantity ?? "—"} {delivery.quantity_unit || ""}
+                        {delivery.driver_name || "Driver unavailable"}
                       </small>
                     </td>
+
+                    <td>
+                      <strong className="delivery-goods">
+                        {delivery.goods_description}
+                      </strong>
+                      <small>
+                        {delivery.quantity ?? "—"}{" "}
+                        {delivery.quantity_unit || ""}
+                      </small>
+                    </td>
+
                     <td>
                       <div className="delivery-info-line">
                         <User size={15} />
                         {delivery.receiver_name || "Not provided"}
                       </div>
-                      <small>{delivery.receiver_phone || "No phone"}</small>
+                      <small>
+                        {delivery.receiver_phone || "No phone"}
+                      </small>
                     </td>
+
                     <td>
                       <div className="delivery-route">
-                        <span>{delivery.source_location || "—"}</span>
+                        <span>
+                          {delivery.source_location || "—"}
+                        </span>
                         <span className="delivery-route-arrow">↓</span>
-                        <span>{delivery.destination_location || "—"}</span>
+                        <span>
+                          {delivery.destination_location || "—"}
+                        </span>
                       </div>
                     </td>
+
                     <td>
-                      <span className={`delivery-status ${delivery.delivery_status}`}>
+                      <span
+                        className={`delivery-status ${delivery.delivery_status}`}
+                      >
                         {statusLabel(delivery.delivery_status)}
                       </span>
                     </td>
+
                     <td>
                       <div className="delivery-info-line">
                         <CalendarDays size={15} />
                         {formatDate(delivery.delivery_time)}
                       </div>
                     </td>
+
                     <td>
                       <div className="delivery-row-actions">
-                        {delivery.delivery_status === "pending" && (
-                          <button
-                            className="delivery-icon-btn edit"
-                            onClick={() => openEditModal(delivery)}
-                            title="Edit delivery"
-                          >
-                            <Pencil size={16} />
-                          </button>
-                        )}
+
+                        {canManageDeliveries &&
+                          delivery.delivery_status === "pending" && (
+                            <button
+                              className="delivery-icon-btn edit"
+                              onClick={() => openEditModal(delivery)}
+                              title="Edit delivery"
+                            >
+                              <Pencil size={16} />
+                            </button>
+                          )}
+
                         {getNextActions(delivery)}
+
                       </div>
                     </td>
+
                   </tr>
                 ))}
               </tbody>
+
             </table>
           </div>
         )}
@@ -495,18 +703,29 @@ function Deliveries() {
         <div className="deliveries-footer">
           Showing {filteredDeliveries.length} of {deliveries.length} deliveries
         </div>
+
       </div>
 
-      {showModal && (
-        <div className="delivery-modal-overlay" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) closeModal();
-        }}>
+      {/* ADD / EDIT DELIVERY MODAL */}
+      {showModal && canManageDeliveries && (
+        <div
+          className="delivery-modal-overlay"
+          onMouseDown={event => {
+            if (event.target === event.currentTarget) {
+              closeModal();
+            }
+          }}
+        >
           <div className="delivery-modal">
+
             <div className="delivery-modal-header">
               <div>
-                <h2>{editingDelivery ? "Edit Delivery" : "Add New Delivery"}</h2>
+                <h2>
+                  {editingDelivery ? "Edit Delivery" : "Add New Delivery"}
+                </h2>
                 <p>Enter the goods and receiver information.</p>
               </div>
+
               <button
                 className="delivery-modal-close"
                 onClick={closeModal}
@@ -518,6 +737,7 @@ function Deliveries() {
             </div>
 
             <form onSubmit={handleSubmit}>
+
               {error && (
                 <div className="delivery-alert modal-alert">
                   <AlertCircle size={17} />
@@ -527,6 +747,7 @@ function Deliveries() {
 
               <div className="delivery-form-group">
                 <label htmlFor="trip_id">Assign Trip *</label>
+
                 <select
                   id="trip_id"
                   name="trip_id"
@@ -535,23 +756,33 @@ function Deliveries() {
                   required
                 >
                   <option value="">Select a trip</option>
-                  {trips
-                    .filter((trip) => ["scheduled", "in_progress"].includes(trip.trip_status))
-                    .map((trip) => (
-                      <option key={trip.trip_id} value={trip.trip_id}>
-                        Trip #{trip.trip_id} — {trip.registration_number || "Vehicle"} — {trip.source_location || "Source"} to {trip.destination_location || "Destination"}
-                      </option>
-                    ))}
+
+                  {availableTrips.map(trip => (
+                    <option
+                      key={trip.trip_id}
+                      value={trip.trip_id}
+                    >
+                      Trip #{trip.trip_id} —{" "}
+                      {trip.registration_number || "Vehicle"} —{" "}
+                      {trip.source_location || "Source"} to{" "}
+                      {trip.destination_location || "Destination"}
+                    </option>
+                  ))}
                 </select>
-                {trips.filter((trip) => ["scheduled", "in_progress"].includes(trip.trip_status)).length === 0 && (
+
+                {availableTrips.length === 0 && (
                   <small className="delivery-field-note">
-                    No scheduled or in-progress trips are available. Create a trip first.
+                    No scheduled or in-progress trips are available.
+                    Create a trip first.
                   </small>
                 )}
               </div>
 
               <div className="delivery-form-group">
-                <label htmlFor="goods_description">Goods Description *</label>
+                <label htmlFor="goods_description">
+                  Goods Description *
+                </label>
+
                 <textarea
                   id="goods_description"
                   name="goods_description"
@@ -565,8 +796,10 @@ function Deliveries() {
               </div>
 
               <div className="delivery-form-row">
+
                 <div className="delivery-form-group">
                   <label htmlFor="quantity">Quantity</label>
+
                   <input
                     id="quantity"
                     name="quantity"
@@ -581,6 +814,7 @@ function Deliveries() {
 
                 <div className="delivery-form-group">
                   <label htmlFor="quantity_unit">Unit</label>
+
                   <input
                     id="quantity_unit"
                     name="quantity_unit"
@@ -590,10 +824,12 @@ function Deliveries() {
                     maxLength="30"
                   />
                 </div>
+
               </div>
 
               <div className="delivery-form-group">
                 <label htmlFor="receiver_name">Receiver Name</label>
+
                 <input
                   id="receiver_name"
                   name="receiver_name"
@@ -606,6 +842,7 @@ function Deliveries() {
 
               <div className="delivery-form-group">
                 <label htmlFor="receiver_phone">Receiver Phone</label>
+
                 <input
                   id="receiver_phone"
                   name="receiver_phone"
@@ -617,6 +854,7 @@ function Deliveries() {
               </div>
 
               <div className="delivery-modal-actions">
+
                 <button
                   type="button"
                   className="delivery-cancel-btn"
@@ -625,19 +863,28 @@ function Deliveries() {
                 >
                   Cancel
                 </button>
+
                 <button
                   type="submit"
                   className="delivery-add-btn"
-                  disabled={saving || trips.filter((trip) => ["scheduled", "in_progress"].includes(trip.trip_status)).length === 0}
+                  disabled={saving || availableTrips.length === 0}
                 >
                   <Save size={17} />
-                  {saving ? "Saving..." : editingDelivery ? "Save Changes" : "Create Delivery"}
+
+                  {saving
+                    ? "Saving..."
+                    : editingDelivery
+                      ? "Save Changes"
+                      : "Create Delivery"}
                 </button>
+
               </div>
+
             </form>
           </div>
         </div>
       )}
+
     </div>
   );
 }

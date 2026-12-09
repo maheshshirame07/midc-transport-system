@@ -3,7 +3,18 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
+// Database connection
 const db = require("./config/db");
+
+// Authentication middleware
+const {
+    authenticateToken,
+    authorizeRoles,
+    authorizeOperationalAccess
+} = require("./middleware/authMiddleware");
+
+
+// Route imports
 const vehicleRoutes = require("./routes/vehicleRoutes");
 const driverRoutes = require("./routes/driverRoutes");
 const locationRoutes = require("./routes/locationRoutes");
@@ -14,52 +25,149 @@ const maintenanceRoutes = require("./routes/maintenanceRoutes");
 const trackingRoutes = require("./routes/trackingRoutes");
 const reportRoutes = require("./routes/reportRoutes");
 const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
 
-
+// Initialize Express
 const app = express();
 
+// Global middleware
 app.use(cors());
 app.use(express.json());
+
+// ========================================
+// PUBLIC ROUTES
+// ========================================
 
 // Home route
 app.get("/", (req, res) => {
     res.send("MIDC TMS Backend is running!");
 });
 
-// Database connection test
-app.get("/api/db-test", async (req, res) => {
-    try {
-        const [rows] = await db.query(
-            "SELECT DATABASE() AS database_name"
-        );
+// ========================================
+// AUTHENTICATION ROUTES
+// ========================================
 
-        res.json({
-            success: true,
-            message: "MySQL connected successfully!",
-            database: rows[0].database_name
-        });
-
-    } catch (error) {
-        console.error("Database error:", error.message);
-
-        res.status(500).json({
-            success: false,
-            message: "Database connection failed"
-        });
-    }
-});
-
-// Vehicle management routes
-app.use("/api/vehicles", vehicleRoutes);
-app.use("/api/drivers", driverRoutes);
-app.use("/api/locations", locationRoutes);
-app.use("/api/trips", tripRoutes);
-app.use("/api/trips", tripStopRoutes);
-app.use("/api/deliveries", deliveryRoutes);
-app.use("/api/maintenance", maintenanceRoutes);
-app.use("/api/tracking", trackingRoutes);
-app.use("/api/reports", reportRoutes);
+// Login and current-user verification
+// Login is public; /me verifies the supplied JWT internally.
 app.use("/api/auth", authRoutes);
+
+// ========================================
+// PROTECTED DATABASE TEST ROUTE
+// ========================================
+
+app.get(
+    "/api/db-test",
+    authenticateToken,
+    async (req, res) => {
+        try {
+            const [rows] = await db.query(
+                "SELECT DATABASE() AS database_name"
+            );
+
+            res.json({
+                success: true,
+                message: "MySQL connected successfully!",
+                database: rows[0].database_name
+            });
+
+        } catch (error) {
+            console.error("Database error:", error.message);
+
+            res.status(500).json({
+                success: false,
+                message: "Database connection failed"
+            });
+        }
+    }
+);
+
+// ========================================
+// PROTECTED TRANSPORT MANAGEMENT ROUTES
+// ========================================
+
+// Vehicle management
+app.use(
+    "/api/vehicles",
+    authenticateToken,
+    authorizeOperationalAccess("vehicles"),
+    vehicleRoutes
+);
+
+// Driver management
+app.use(
+    "/api/drivers",
+    authenticateToken,
+    authorizeOperationalAccess("drivers"),
+    driverRoutes
+);
+
+// Location management
+app.use(
+    "/api/locations",
+    authenticateToken,
+    authorizeOperationalAccess("locations"),
+    locationRoutes
+);
+
+// Trip management
+app.use(
+    "/api/trips",
+    authenticateToken,
+    authorizeOperationalAccess("trips"),
+    tripRoutes
+);
+
+// Trip stops management
+app.use(
+    "/api/trips",
+    authenticateToken,
+    authorizeOperationalAccess("trips"),
+    tripStopRoutes
+);
+
+// Delivery management
+app.use(
+    "/api/deliveries",
+    authenticateToken,
+    authorizeOperationalAccess("deliveries"),
+    deliveryRoutes
+);
+
+// Vehicle maintenance
+app.use(
+    "/api/maintenance",
+    authenticateToken,
+    authorizeOperationalAccess("maintenance"),
+    maintenanceRoutes
+);
+
+// Live tracking
+app.use(
+    "/api/tracking",
+    authenticateToken,
+    authorizeOperationalAccess("tracking"),
+    trackingRoutes
+);
+
+// Reports
+app.use(
+    "/api/reports",
+    authenticateToken,
+    authorizeOperationalAccess("reports"),
+    reportRoutes
+);
+
+// Admin-only user management
+app.use(
+    "/api/users",
+    authenticateToken,
+    authorizeRoles("admin"),
+    userRoutes
+);
+
+// ========================================
+// SERVER STARTUP
+// ========================================
 
 const PORT = process.env.PORT || 5000;
 
