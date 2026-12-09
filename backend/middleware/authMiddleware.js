@@ -1,0 +1,80 @@
+
+const jwt = require("jsonwebtoken");
+const db = require("../config/db");
+
+async function authenticateToken(req, res, next) {
+    try {
+        const authHeader = req.headers.authorization;
+
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication required"
+            });
+        }
+
+        const token = authHeader.split(" ")[1];
+
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "Authentication configuration error"
+            });
+        }
+
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        const [users] = await db.query(
+            `SELECT user_id, full_name, email, role, status
+             FROM users
+             WHERE user_id = ?`,
+            [decoded.user_id]
+        );
+
+        if (users.length === 0 || users[0].status !== "active") {
+            return res.status(401).json({
+                success: false,
+                message: "User account is inactive or unavailable"
+            });
+        }
+
+        req.user = users[0];
+        next();
+
+    } catch (error) {
+        if (
+            error.name === "JsonWebTokenError" ||
+            error.name === "TokenExpiredError"
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid or expired token"
+            });
+        }
+
+        console.error("Authentication error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Authentication failed"
+        });
+    }
+}
+
+function authorizeRoles(...allowedRoles) {
+    return (req, res, next) => {
+        if (!req.user || !allowedRoles.includes(req.user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: "You do not have permission to perform this action"
+            });
+        }
+
+        next();
+    };
+}
+
+module.exports = {
+    authenticateToken,
+    authorizeRoles
+};

@@ -13,6 +13,7 @@ const deliveryRoutes = require("./routes/deliveryRoutes");
 const maintenanceRoutes = require("./routes/maintenanceRoutes");
 const trackingRoutes = require("./routes/trackingRoutes");
 const reportRoutes = require("./routes/reportRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 
 const app = express();
@@ -58,6 +59,7 @@ app.use("/api/deliveries", deliveryRoutes);
 app.use("/api/maintenance", maintenanceRoutes);
 app.use("/api/tracking", trackingRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/auth", authRoutes);
 
 const PORT = process.env.PORT || 5000;
 
