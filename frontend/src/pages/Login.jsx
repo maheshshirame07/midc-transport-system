@@ -1,9 +1,9 @@
-
+﻿
 import { useState } from "react";
 import { LockKeyhole, Mail, Eye, EyeOff, Truck } from "lucide-react";
 import "./Login.css";
 
-const API_URL = "http://localhost:5000/api/auth/login";
+const API_URL = `${import.meta.env.VITE_API_BASE_URL}/api/auth/login`;
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -141,3 +141,4 @@ function Login() {
 }
 
 export default Login;
+

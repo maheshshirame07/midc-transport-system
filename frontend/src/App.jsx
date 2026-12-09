@@ -1,4 +1,4 @@
-
+﻿
 import { useState, useEffect } from "react";
 
 import Sidebar from "./components/Sidebar";
@@ -55,7 +55,7 @@ function App() {
 
       try {
         const response = await apiFetch(
-          "http://localhost:5000/api/auth/me"
+          `${import.meta.env.VITE_API_BASE_URL}/api/auth/me`
         );
 
         if (!response.ok) {
@@ -220,3 +220,4 @@ function App() {
 }
 
 export default App;
+

@@ -1,9 +1,9 @@
-
+﻿
 import { useEffect, useState } from "react";
 import { apiFetch } from "../utils/api";
 import "./UserManagement.css";
 
-const API = "http://localhost:5000/api/users";
+const API = `${import.meta.env.VITE_API_BASE_URL}/api/users`;
 
 function UserManagement() {
   const [users, setUsers] = useState([]);
@@ -317,3 +317,4 @@ function UserManagement() {
 }
 
 export default UserManagement;
+

@@ -1,4 +1,4 @@
-
+﻿
 import { apiFetch } from "../utils/api";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import "./Maintenance.css";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = `${import.meta.env.VITE_API_BASE_URL}/api`;
 
 const initialForm = {
   vehicle_id: "",
@@ -28,12 +28,12 @@ const initialForm = {
 };
 
 function formatDate(value) {
-  if (!value) return "—";
+  if (!value) return "â€”";
 
   const datePart = String(value).slice(0, 10);
   const [year, month, day] = datePart.split("-");
 
-  if (!year || !month || !day) return "—";
+  if (!year || !month || !day) return "â€”";
 
   return `${day}-${month}-${year}`;
 }
@@ -544,11 +544,11 @@ function Maintenance() {
                     <td>
                       <div className="maintenance-info-line">
                         <Truck size={15} />
-                        {record.registration_number || "—"}
+                        {record.registration_number || "â€”"}
                       </div>
                       <small>
                         {record.vehicle_type || "Vehicle"}
-                        {record.model ? ` • ${record.model}` : ""}
+                        {record.model ? ` â€¢ ${record.model}` : ""}
                       </small>
                     </td>
 
@@ -659,7 +659,7 @@ function Maintenance() {
                       key={vehicle.vehicle_id}
                       value={vehicle.vehicle_id}
                     >
-                      {vehicle.registration_number} — {vehicle.vehicle_type}
+                      {vehicle.registration_number} â€” {vehicle.vehicle_type}
                       {vehicle.model ? ` (${vehicle.model})` : ""}
                     </option>
                   ))}
@@ -697,7 +697,7 @@ function Maintenance() {
               </div>
 
               <div className="maintenance-form-group">
-                <label htmlFor="cost">Estimated / Actual Cost (₹)</label>
+                <label htmlFor="cost">Estimated / Actual Cost (â‚¹)</label>
                 <input
                   id="cost"
                   name="cost"
@@ -743,3 +743,4 @@ function Maintenance() {
 }
 
 export default Maintenance;
+

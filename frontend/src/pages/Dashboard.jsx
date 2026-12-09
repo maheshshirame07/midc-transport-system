@@ -1,4 +1,4 @@
-import { apiFetch } from "../utils/api";
+﻿import { apiFetch } from "../utils/api";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -17,7 +17,7 @@ import {
 
 import "./Dashboard.css";
 
-const REPORT_API = "http://localhost:5000/api/reports";
+const REPORT_API = `${import.meta.env.VITE_API_BASE_URL}/api/reports`;
 
 function Dashboard() {
   const [summary, setSummary] = useState(null);
@@ -65,12 +65,12 @@ function Dashboard() {
   }, [fetchDashboard]);
 
   const formatDate = (value) => {
-    if (!value) return "—";
+    if (!value) return "â€”";
 
     const date = new Date(value);
 
     return Number.isNaN(date.getTime())
-      ? "—"
+      ? "â€”"
       : date.toLocaleDateString("en-IN");
   };
 
@@ -360,7 +360,7 @@ function Dashboard() {
                     <td>{trip.registration_number}</td>
                     <td>{trip.driver_name}</td>
                     <td>
-                      {trip.source_location} → {trip.destination_location}
+                      {trip.source_location} â†’ {trip.destination_location}
                     </td>
                     <td>{formatDate(trip.start_date)}</td>
                     <td>
@@ -387,3 +387,4 @@ function Dashboard() {
 }
 
 export default Dashboard;
+

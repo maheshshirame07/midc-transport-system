@@ -1,4 +1,4 @@
-import { apiFetch } from "../utils/api";
+﻿import { apiFetch } from "../utils/api";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -19,7 +19,7 @@ import {
 
 import "./Locations.css";
 
-const API_URL = "http://localhost:5000/api/locations";
+const API_URL = `${import.meta.env.VITE_API_BASE_URL}/api/locations`;
 
 const initialForm = {
   location_name: "",
@@ -664,3 +664,4 @@ function Locations() {
 }
 
 export default Locations;
+

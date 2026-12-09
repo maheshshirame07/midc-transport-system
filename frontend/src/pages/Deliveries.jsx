@@ -1,4 +1,4 @@
-
+﻿
 import { apiFetch } from "../utils/api";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import "./Deliveries.css";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = `${import.meta.env.VITE_API_BASE_URL}/api`;
 
 const initialForm = {
   trip_id: "",
@@ -31,10 +31,10 @@ const initialForm = {
 };
 
 function formatDate(value) {
-  if (!value) return "—";
+  if (!value) return "â€”";
 
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
 
   return date.toLocaleString("en-IN", {
     day: "2-digit",
@@ -619,7 +619,7 @@ function Deliveries() {
                     <td>
                       <div className="delivery-info-line">
                         <Truck size={15} />
-                        {delivery.registration_number || "—"}
+                        {delivery.registration_number || "â€”"}
                       </div>
                       <small>
                         {delivery.driver_name || "Driver unavailable"}
@@ -631,7 +631,7 @@ function Deliveries() {
                         {delivery.goods_description}
                       </strong>
                       <small>
-                        {delivery.quantity ?? "—"}{" "}
+                        {delivery.quantity ?? "â€”"}{" "}
                         {delivery.quantity_unit || ""}
                       </small>
                     </td>
@@ -649,11 +649,11 @@ function Deliveries() {
                     <td>
                       <div className="delivery-route">
                         <span>
-                          {delivery.source_location || "—"}
+                          {delivery.source_location || "â€”"}
                         </span>
-                        <span className="delivery-route-arrow">↓</span>
+                        <span className="delivery-route-arrow">â†“</span>
                         <span>
-                          {delivery.destination_location || "—"}
+                          {delivery.destination_location || "â€”"}
                         </span>
                       </div>
                     </td>
@@ -762,8 +762,8 @@ function Deliveries() {
                       key={trip.trip_id}
                       value={trip.trip_id}
                     >
-                      Trip #{trip.trip_id} —{" "}
-                      {trip.registration_number || "Vehicle"} —{" "}
+                      Trip #{trip.trip_id} â€”{" "}
+                      {trip.registration_number || "Vehicle"} â€”{" "}
                       {trip.source_location || "Source"} to{" "}
                       {trip.destination_location || "Destination"}
                     </option>
@@ -890,3 +890,4 @@ function Deliveries() {
 }
 
 export default Deliveries;
+

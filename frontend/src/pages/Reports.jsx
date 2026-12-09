@@ -1,9 +1,9 @@
-import { apiFetch } from "../utils/api";
+﻿import { apiFetch } from "../utils/api";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./Reports.css";
 
-const API = "http://localhost:5000/api/reports";
+const API = `${import.meta.env.VITE_API_BASE_URL}/api/reports`;
 
 const formatNumber = (value) =>
   Number(value || 0).toLocaleString("en-IN");
@@ -16,10 +16,10 @@ const formatCurrency = (value) =>
   });
 
 const formatDate = (value) => {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const date = new Date(value);
   return Number.isNaN(date.getTime())
-    ? "—"
+    ? "â€”"
     : date.toLocaleDateString("en-IN");
 };
 
@@ -72,7 +72,7 @@ function DataTable({ columns, rows, emptyMessage }) {
                   <td key={column.key}>
                     {column.render
                       ? column.render(row[column.key], row)
-                      : row[column.key] ?? "—"}
+                      : row[column.key] ?? "â€”"}
                   </td>
                 ))}
               </tr>
@@ -281,10 +281,10 @@ export default function Reports() {
 
         <div className="reports-header-actions">
           <button className="report-secondary-btn" onClick={fetchReports}>
-            ↻ Refresh
+            â†» Refresh
           </button>
           <button className="report-primary-btn" onClick={currentExport}>
-            ↓ Export CSV
+            â†“ Export CSV
           </button>
         </div>
       </div>
@@ -313,12 +313,12 @@ export default function Reports() {
           <h2 className="report-section-title">Operational Summary</h2>
 
           <div className="report-stats-grid">
-            <StatCard title="Total Vehicles" value={formatNumber(summary.vehicles?.total)} subtitle={`${formatNumber(summary.vehicles?.available)} available`} icon="🚚" />
-            <StatCard title="Total Drivers" value={formatNumber(summary.drivers?.total)} subtitle={`${formatNumber(summary.drivers?.available)} available`} icon="👨‍✈️" />
-            <StatCard title="Total Trips" value={formatNumber(summary.trips?.total)} subtitle={`${formatNumber(summary.trips?.completed)} completed`} icon="🛣️" />
-            <StatCard title="Total Deliveries" value={formatNumber(summary.deliveries?.total)} subtitle={`${formatNumber(summary.deliveries?.delivered)} delivered`} icon="📦" />
-            <StatCard title="Maintenance Records" value={formatNumber(summary.maintenance?.total)} subtitle={`${formatNumber(summary.maintenance?.in_progress)} in progress`} icon="🔧" />
-            <StatCard title="Maintenance Expenses" value={formatCurrency(summary.maintenance?.total_cost)} subtitle="Recorded maintenance cost" icon="₹" />
+            <StatCard title="Total Vehicles" value={formatNumber(summary.vehicles?.total)} subtitle={`${formatNumber(summary.vehicles?.available)} available`} icon="ðŸšš" />
+            <StatCard title="Total Drivers" value={formatNumber(summary.drivers?.total)} subtitle={`${formatNumber(summary.drivers?.available)} available`} icon="ðŸ‘¨â€âœˆï¸" />
+            <StatCard title="Total Trips" value={formatNumber(summary.trips?.total)} subtitle={`${formatNumber(summary.trips?.completed)} completed`} icon="ðŸ›£ï¸" />
+            <StatCard title="Total Deliveries" value={formatNumber(summary.deliveries?.total)} subtitle={`${formatNumber(summary.deliveries?.delivered)} delivered`} icon="ðŸ“¦" />
+            <StatCard title="Maintenance Records" value={formatNumber(summary.maintenance?.total)} subtitle={`${formatNumber(summary.maintenance?.in_progress)} in progress`} icon="ðŸ”§" />
+            <StatCard title="Maintenance Expenses" value={formatCurrency(summary.maintenance?.total_cost)} subtitle="Recorded maintenance cost" icon="â‚¹" />
           </div>
 
           <div className="report-overview-grid">
@@ -450,9 +450,9 @@ export default function Reports() {
       {activeTab === "maintenance" && (
         <>
           <div className="report-stats-grid maintenance-report-stats">
-            <StatCard title="Total Records" value={formatNumber(maintenanceSummary.total_records)} subtitle="Maintenance entries" icon="🔧" />
-            <StatCard title="Total Expenses" value={formatCurrency(maintenanceSummary.total_cost)} subtitle="Recorded service costs" icon="₹" />
-            <StatCard title="Average Cost" value={formatCurrency(maintenanceSummary.average_cost)} subtitle="Per maintenance record" icon="📊" />
+            <StatCard title="Total Records" value={formatNumber(maintenanceSummary.total_records)} subtitle="Maintenance entries" icon="ðŸ”§" />
+            <StatCard title="Total Expenses" value={formatCurrency(maintenanceSummary.total_cost)} subtitle="Recorded service costs" icon="â‚¹" />
+            <StatCard title="Average Cost" value={formatCurrency(maintenanceSummary.average_cost)} subtitle="Per maintenance record" icon="ðŸ“Š" />
           </div>
           <section className="report-panel">
             <div className="report-panel-heading">
@@ -468,3 +468,4 @@ export default function Reports() {
     </div>
   );
 }
+

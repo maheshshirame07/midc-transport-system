@@ -1,4 +1,4 @@
-
+﻿
 import { apiFetch } from "../utils/api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -25,7 +25,7 @@ import {
 
 import "./Trips.css";
 
-const API = "http://localhost:5000/api";
+const API = `${import.meta.env.VITE_API_BASE_URL}/api`;
 
 const emptyForm = {
   vehicle_id: "",
@@ -67,11 +67,11 @@ function toInputDate(value) {
 }
 
 function displayDate(value) {
-  if (!value) return "—";
+  if (!value) return "â€”";
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
 
   return date.toLocaleString("en-IN", {
     day: "2-digit",
@@ -852,7 +852,7 @@ function Trips() {
                           {trip.source_name}
                         </span>
 
-                        <span className="trip-route-line">↓</span>
+                        <span className="trip-route-line">â†“</span>
 
                         <span>
                           <MapPin size={14} />
@@ -1032,7 +1032,7 @@ function Trips() {
                         key={vehicle.vehicle_id}
                         value={vehicle.vehicle_id}
                       >
-                        {vehicle.registration_number} — {vehicle.vehicle_type}
+                        {vehicle.registration_number} â€” {vehicle.vehicle_type}
                       </option>
                     ))}
                   </select>
@@ -1057,7 +1057,7 @@ function Trips() {
                         key={driver.driver_id}
                         value={driver.driver_id}
                       >
-                        {driver.driver_name} — {driver.phone}
+                        {driver.driver_name} â€” {driver.phone}
                       </option>
                     ))}
                   </select>
@@ -1201,7 +1201,7 @@ function Trips() {
                 <h2>Trip Stops</h2>
 
                 <p className="stops-trip-subtitle">
-                  Trip #{selectedTrip.trip_id} ·{" "}
+                  Trip #{selectedTrip.trip_id} Â·{" "}
                   {selectedTrip.registration_number}
                 </p>
               </div>
@@ -1438,3 +1438,4 @@ function Trips() {
 }
 
 export default Trips;
+

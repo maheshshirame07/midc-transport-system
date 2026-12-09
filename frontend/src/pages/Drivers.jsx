@@ -1,4 +1,4 @@
-
+﻿
 import { apiFetch } from "../utils/api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import "./Drivers.css";
 
-const API_URL = "http://localhost:5000/api/drivers";
+const API_URL = `${import.meta.env.VITE_API_BASE_URL}/api/drivers`;
 
 const initialForm = {
   driver_name: "",
@@ -760,3 +760,4 @@ function Drivers() {
 }
 
 export default Drivers;
+

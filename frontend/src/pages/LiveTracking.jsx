@@ -1,4 +1,4 @@
-
+﻿
 import { apiFetch } from "../utils/api";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import "./LiveTracking.css";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = `${import.meta.env.VITE_API_BASE_URL}/api`;
 
 function formatDate(value) {
   if (!value) return "No location recorded";
@@ -334,7 +334,7 @@ function LiveTracking() {
                 .filter((trip) => trip.trip_status === "in_progress")
                 .map((trip) => (
                   <option key={trip.trip_id} value={trip.trip_id}>
-                    Trip #{trip.trip_id} — {trip.registration_number || "Vehicle"}
+                    Trip #{trip.trip_id} â€” {trip.registration_number || "Vehicle"}
                   </option>
                 ))}
             </select>
@@ -531,8 +531,8 @@ function LiveTracking() {
                       <Route size={16} />
                       <div>
                         <span>Route</span>
-                        <strong>{trip.source_location || "—"}</strong>
-                        <small>To: {trip.destination_location || "—"}</small>
+                        <strong>{trip.source_location || "â€”"}</strong>
+                        <small>To: {trip.destination_location || "â€”"}</small>
                       </div>
                     </div>
 
@@ -625,7 +625,7 @@ function LiveTracking() {
               <div>
                 <h2>Tracking History</h2>
                 <p>
-                  Trip #{selectedTrip.trip_id} —{" "}
+                  Trip #{selectedTrip.trip_id} â€”{" "}
                   {selectedTrip.registration_number || "Vehicle"}
                 </p>
               </div>
@@ -700,3 +700,4 @@ function LiveTracking() {
 }
 
 export default LiveTracking;
+
