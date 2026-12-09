@@ -1,3 +1,4 @@
+import { apiFetch } from "../utils/api";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -30,8 +31,8 @@ function Dashboard() {
       setError("");
 
       const [summaryResponse, tripsResponse] = await Promise.all([
-        fetch(`${REPORT_API}/summary`),
-        fetch(`${REPORT_API}/trips`)
+        apiFetch(`${REPORT_API}/summary`),
+        apiFetch(`${REPORT_API}/trips`)
       ]);
 
       const summaryResult = await summaryResponse.json();

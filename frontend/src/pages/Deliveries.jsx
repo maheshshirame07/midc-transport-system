@@ -1,3 +1,4 @@
+import { apiFetch } from "../utils/api";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -72,8 +73,8 @@ function Deliveries() {
 
     try {
       const [deliveryResponse, tripResponse] = await Promise.all([
-        fetch(`${API_URL}/deliveries`),
-        fetch(`${API_URL}/trips`)
+        apiFetch(`${API_URL}/deliveries`),
+        apiFetch(`${API_URL}/trips`)
       ]);
 
       const deliveryResult = await deliveryResponse.json();
@@ -203,7 +204,7 @@ function Deliveries() {
         ? `${API_URL}/deliveries/${editingDelivery.delivery_id}`
         : `${API_URL}/deliveries`;
 
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: editingDelivery ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -241,7 +242,7 @@ function Deliveries() {
     setError("");
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/deliveries/${delivery.delivery_id}/status`,
         {
           method: "PATCH",

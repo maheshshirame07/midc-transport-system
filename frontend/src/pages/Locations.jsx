@@ -1,3 +1,4 @@
+import { apiFetch } from "../utils/api";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -62,7 +63,7 @@ function Locations() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(API_URL);
+      const response = await apiFetch(API_URL);
       const result = await response.json();
 
       if (!response.ok || !result.success) {
@@ -174,7 +175,7 @@ function Locations() {
         longitude: longitude === "" ? null : Number(longitude)
       };
 
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: isEditing ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json"

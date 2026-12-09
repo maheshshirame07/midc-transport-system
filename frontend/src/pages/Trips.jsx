@@ -1,3 +1,4 @@
+import { apiFetch } from "../utils/api";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -131,7 +132,7 @@ function Trips() {
       ];
 
       const responses = await Promise.all(
-        endpoints.map((url) => fetch(url))
+        endpoints.map((url) => apiFetch(url))
       );
 
       const results = await Promise.all(
@@ -319,7 +320,7 @@ function Trips() {
         ? `${API}/trips/${editingTrip.trip_id}`
         : `${API}/trips`;
 
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: editingTrip ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json"
@@ -368,7 +369,7 @@ function Trips() {
     setNotice("");
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API}/trips/${trip.trip_id}/status`,
         {
           method: "PATCH",
@@ -406,7 +407,7 @@ function Trips() {
     setStopError("");
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API}/trips/${tripId}/stops`
       );
 
@@ -527,7 +528,7 @@ function Trips() {
         ? `${API}/trips/${selectedTrip.trip_id}/stops/${editingStop.stop_id}`
         : `${API}/trips/${selectedTrip.trip_id}/stops`;
 
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: editingStop ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json"
@@ -570,7 +571,7 @@ function Trips() {
     setStopDeleting(true);
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API}/trips/${selectedTrip.trip_id}/stops/${stop.stop_id}`,
         {
           method: "DELETE"

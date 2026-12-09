@@ -208,4 +208,132 @@ body {
   .topbar {
     padding: 0 15px;
   }
+  .logout-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #ffffff;
+    font-size: 15px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .logout-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .sidebar-footer p {
+    margin: 0;
+    font-size: 12px;
+    text-align: center;
+  }
+
+/* ===== SIDEBAR LAYOUT FIX ===== */
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .sidebar nav {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 15px;
+    flex-shrink: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+/* ===== PROFESSIONAL LOGOUT BUTTON ===== */
+
+  .logout-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 16px;
+    margin: 0 0 12px 0;
+
+    background: rgba(239, 68, 68, 0.12);
+    color: #ff7777;
+
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .logout-button:hover {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(220, 38, 38, 0.25);
+  }
+
+  .logout-button:active {
+    transform: scale(0.98);
+  }
+
+  .logout-button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .sidebar-footer p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 11px;
+    text-align: center;
+  }
+  .auth-loading {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    text-align: center;
+    font-size: 16px;
+  }
+  .sidebar-user-info {
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .sidebar-user-info strong {
+    font-size: 13px;
+  }
+
+  .sidebar-user-info span {
+    font-size: 11px;
+    color: #93c5fd;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
 }

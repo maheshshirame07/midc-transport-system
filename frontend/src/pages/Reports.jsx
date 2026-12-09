@@ -1,3 +1,4 @@
+import { apiFetch } from "../utils/api";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./Reports.css";
@@ -131,7 +132,7 @@ export default function Reports() {
   const [error, setError] = useState("");
 
   const fetchJSON = async (url) => {
-    const response = await fetch(url);
+    const response = await apiFetch(url);
     const result = await response.json();
 
     if (!response.ok || !result.success) {

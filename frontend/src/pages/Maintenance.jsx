@@ -1,3 +1,4 @@
+import { apiFetch } from "../utils/api";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -75,8 +76,8 @@ function Maintenance() {
 
     try {
       const [maintenanceResponse, vehicleResponse] = await Promise.all([
-        fetch(`${API_URL}/maintenance`),
-        fetch(`${API_URL}/vehicles`)
+        apiFetch(`${API_URL}/maintenance`),
+        apiFetch(`${API_URL}/vehicles`)
       ]);
 
       const maintenanceResult = await maintenanceResponse.json();
@@ -223,7 +224,7 @@ function Maintenance() {
         ? `${API_URL}/maintenance/${editingRecord.maintenance_id}`
         : `${API_URL}/maintenance`;
 
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: editingRecord ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json"
@@ -267,7 +268,7 @@ function Maintenance() {
     setError("");
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/maintenance/${record.maintenance_id}/status`,
         {
           method: "PATCH",

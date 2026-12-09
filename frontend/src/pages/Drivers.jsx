@@ -1,3 +1,4 @@
+import { apiFetch } from "../utils/api";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -102,7 +103,7 @@ function Drivers() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(API_URL);
+      const response = await apiFetch(API_URL);
       const result = await response.json();
 
       if (!response.ok || !result.success) {
@@ -223,7 +224,7 @@ function Drivers() {
         payload.status = formData.status;
       }
 
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method,
         headers: {
           "Content-Type": "application/json"
@@ -281,7 +282,7 @@ function Drivers() {
       setError("");
       setSuccessMessage("");
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/${driver.driver_id}`,
         { method: "DELETE" }
       );

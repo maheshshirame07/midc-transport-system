@@ -1,3 +1,4 @@
+import { apiFetch } from "../utils/api";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -66,7 +67,7 @@ function LiveTracking() {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/tracking/latest`);
+      const response = await apiFetch(`${API_URL}/tracking/latest`);
       const result = await response.json();
 
       if (!response.ok || !result.success) {
@@ -139,7 +140,7 @@ function LiveTracking() {
     setHistoryLoading(true);
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/tracking/trip/${trip.trip_id}`
       );
 
