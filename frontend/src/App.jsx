@@ -8,6 +8,7 @@ import Drivers from "./pages/Drivers";
 import Locations from "./pages/Locations";
 import Trips from "./pages/Trips";
 import Deliveries from "./pages/Deliveries";
+import Maintenance from "./pages/Maintenance";
 
 import "./App.css";
 
@@ -37,6 +38,8 @@ function App() {
           <Drivers />
         ) : activePage === "Locations" ? (
           <Locations />
+        ) : activePage === "Maintenance" ? (
+          <Maintenance />
         ) : activePage === "Deliveries" ? (
           <Deliveries />
         ) : activePage === "Trips" ? (
