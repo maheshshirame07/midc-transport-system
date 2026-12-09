@@ -5,6 +5,7 @@ import {
   Users,
   MapPin,
   Route,
+  Package,
   Wrench,
   ChartNoAxesCombined,
   Settings
@@ -19,6 +20,7 @@ const menuItems = [
   { name: "Maintenance", icon: Wrench },
   { name: "Reports", icon: ChartNoAxesCombined },
   { name: "Settings", icon: Settings },
+  { name: "Deliveries", icon: Package },
   { name: "Locations", icon: MapPin },
   { name: "Trips", icon: Route },
 ];
