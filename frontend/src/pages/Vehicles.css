@@ -1,4 +1,3 @@
-
 /* =========================================
    MIDC TMS - VEHICLE MANAGEMENT
    Professional Fleet Dashboard Design
@@ -82,19 +81,32 @@
   cursor: not-allowed;
 }
 
-/* SUCCESS MESSAGE */
+/* SUCCESS AND ERROR NOTIFICATIONS */
+
+.vehicle-success,
+.vehicle-error,
+.vehicle-form-error {
+  box-sizing: border-box;
+  line-height: 1.5;
+}
 
 .vehicle-success,
 .vehicle-error {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   padding: 13px 16px;
   margin-bottom: 20px;
   border-radius: 8px;
   font-size: 13px;
 }
+
+.vehicle-form-error {
+  line-height: 1.5;
+}
+
+/* SUCCESS MESSAGE */
 
 .vehicle-success {
   background: #ecfdf5;

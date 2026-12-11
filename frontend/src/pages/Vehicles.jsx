@@ -1,4 +1,4 @@
-﻿
+
 import { apiFetch } from "../utils/api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -368,14 +368,14 @@ function Vehicles() {
       </div>
 
       {!canManageVehicles && (
-        <div className="vehicle-success">
+        <div className="vehicle-success" role="status" aria-live="polite">
           Staff access: You can view, search and filter vehicles.
           Vehicle management actions are restricted.
         </div>
       )}
 
       {successMessage && (
-        <div className="vehicle-success">
+        <div className="vehicle-success" role="status" aria-live="polite">
           {successMessage}
           <button onClick={() => setSuccessMessage("")}>
             <X size={15} />
@@ -438,7 +438,7 @@ function Vehicles() {
         </div>
 
         {error && (
-          <div className="vehicle-error">
+          <div className="vehicle-error" role="alert" aria-live="assertive">
             <p>{error}</p>
             <button onClick={fetchVehicles}>Try Again</button>
           </div>
@@ -680,7 +680,7 @@ function Vehicles() {
               </div>
 
               {formError && (
-                <div className="vehicle-form-error">
+                <div className="vehicle-form-error" role="alert" aria-live="assertive">
                   {formError}
                 </div>
               )}
