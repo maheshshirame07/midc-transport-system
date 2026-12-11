@@ -101,6 +101,15 @@ router.post("/", async (req, res) => {
                 message: "Licence expiry must use YYYY-MM-DD format"
             });
         }
+        
+        const [tableInfo] = await db.query(
+            "SHOW CREATE TABLE drivers"
+        );
+
+        console.log(
+            "DRIVERS TABLE USED BY RENDER:",
+            tableInfo[0]["Create Table"]
+        );
 
         const [result] = await db.query(
             `INSERT INTO drivers
