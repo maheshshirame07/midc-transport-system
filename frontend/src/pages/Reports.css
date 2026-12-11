@@ -480,3 +480,142 @@
     min-width: 0;
   }
 }
+
+
+/* ===== MOBILE RESPONSIVENESS IMPROVEMENTS ===== */
+
+.reports-page,
+.report-panel,
+.report-stat-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.reports-header > div:first-child {
+  min-width: 0;
+}
+
+.reports-header h1,
+.reports-header p {
+  overflow-wrap: anywhere;
+}
+
+.reports-tabs {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.report-table-wrapper {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.monthly-chart {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.report-panel-heading,
+.report-summary-row {
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .reports-page {
+    padding: 14px;
+  }
+
+  .reports-header {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .reports-header h1 {
+    font-size: 22px;
+  }
+
+  .reports-header p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .reports-header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .reports-header-actions button {
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 10px;
+    white-space: normal;
+  }
+
+  .reports-tabs button {
+    min-height: 42px;
+    padding: 10px 12px;
+  }
+
+  .report-panel {
+    padding: 14px;
+  }
+
+  .report-summary-row {
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .report-summary-row strong {
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+
+  .report-filters label {
+    min-width: 0;
+  }
+
+  .report-filters input,
+  .report-filters select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .report-table {
+    min-width: 750px;
+  }
+
+  .monthly-chart {
+    justify-content: flex-start;
+    gap: 13px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .monthly-chart-column {
+    flex: 0 0 55px;
+  }
+}
+
+@media (max-width: 380px) {
+  .reports-page {
+    padding: 11px;
+  }
+
+  .reports-header-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .report-stat-card {
+    padding: 15px;
+  }
+
+  .report-panel {
+    padding: 12px;
+  }
+}
+
