@@ -434,7 +434,7 @@ function Deliveries() {
       </div>
 
       {!canManageDeliveries && (
-        <div className="delivery-alert">
+        <div className="delivery-alert delivery-alert-info" role="note">
           <AlertCircle size={18} />
           <span>
             Staff access: You can view deliveries and update their status.
@@ -445,7 +445,7 @@ function Deliveries() {
 
       {/* ALERTS */}
       {error && !showModal && (
-        <div className="delivery-alert">
+        <div className="delivery-alert delivery-alert-error" role="alert" aria-live="assertive">
           <AlertCircle size={18} />
           <span>{error}</span>
           <button
@@ -458,7 +458,7 @@ function Deliveries() {
       )}
 
       {notice && (
-        <div className="delivery-alert">
+        <div className="delivery-alert delivery-alert-success" role="status" aria-live="polite">
           <CheckCircle size={18} />
           <span>{notice}</span>
           <button
@@ -739,7 +739,7 @@ function Deliveries() {
             <form onSubmit={handleSubmit}>
 
               {error && (
-                <div className="delivery-alert modal-alert">
+                <div className="delivery-alert delivery-alert-error modal-alert" role="alert" aria-live="assertive">
                   <AlertCircle size={17} />
                   <span>{error}</span>
                 </div>

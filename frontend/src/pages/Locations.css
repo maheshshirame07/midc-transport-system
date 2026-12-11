@@ -78,6 +78,8 @@
 
 .location-success,
 .location-error {
+  box-sizing: border-box;
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -86,6 +88,8 @@
   margin-bottom: 20px;
   border-radius: 8px;
   font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .location-success {
@@ -559,6 +563,7 @@
 }
 
 .location-form-error {
+  box-sizing: border-box;
   margin: 0 25px;
   padding: 11px 13px;
   border-radius: 7px;

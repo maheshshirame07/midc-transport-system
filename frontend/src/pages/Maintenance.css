@@ -72,16 +72,36 @@
 }
 
 .maintenance-alert {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 12px 14px;
   margin-bottom: 18px;
-  border: 1px solid #fecaca;
+  border: 1px solid transparent;
   border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.maintenance-alert-error {
+  border-color: #fecaca;
   background: #fef2f2;
   color: #b91c1c;
-  font-size: 13px;
+}
+
+.maintenance-alert-success {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.maintenance-alert-info {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
 }
 
 .maintenance-alert span {

@@ -311,7 +311,7 @@ function Locations() {
 
       {/* Messages */}
       {successMessage && (
-        <div className="location-success">
+        <div className="location-success" role="status" aria-live="polite">
           {successMessage}
           <button onClick={() => setSuccessMessage("")}>
             <X size={15} />
@@ -380,7 +380,7 @@ function Locations() {
         </div>
 
         {error && (
-          <div className="location-error">
+          <div className="location-error" role="alert" aria-live="assertive">
             <p>{error}</p>
             <button onClick={fetchLocations}>Try Again</button>
           </div>
@@ -623,7 +623,7 @@ function Locations() {
               </div>
 
               {formError && (
-                <div className="location-form-error">
+                <div className="location-form-error" role="alert" aria-live="assertive">
                   {formError}
                 </div>
               )}

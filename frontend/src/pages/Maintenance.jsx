@@ -68,6 +68,7 @@ function Maintenance() {
   const [editingRecord, setEditingRecord] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   // Read the logged-in user's role.
   const currentUser = (() => {
@@ -170,6 +171,7 @@ function Maintenance() {
     setEditingRecord(null);
     setForm(initialForm);
     setError("");
+    setNotice("");
     setShowModal(true);
   };
 
@@ -186,6 +188,7 @@ function Maintenance() {
     });
 
     setError("");
+    setNotice("");
     setShowModal(true);
   };
 
@@ -258,12 +261,17 @@ function Maintenance() {
         );
       }
 
+      const successMessage = editingRecord
+        ? "Maintenance record updated successfully."
+        : "Maintenance record added successfully.";
+
       setShowModal(false);
       setEditingRecord(null);
       setForm(initialForm);
       setError("");
 
       await fetchData();
+      setNotice(successMessage);
     } catch (err) {
       setError(err.message || "Unable to save maintenance record.");
     } finally {
@@ -286,6 +294,7 @@ function Maintenance() {
 
     setUpdatingId(record.maintenance_id);
     setError("");
+    setNotice("");
 
     try {
       const response = await apiFetch(
@@ -310,6 +319,7 @@ function Maintenance() {
       }
 
       await fetchData();
+      setNotice(`Maintenance status changed to ${nextLabel} successfully.`);
     } catch (err) {
       setError(err.message || "Unable to update maintenance status.");
     } finally {
@@ -385,7 +395,7 @@ function Maintenance() {
       </div>
 
       {!canManageMaintenance && (
-        <div className="maintenance-alert">
+        <div className="maintenance-alert maintenance-alert-info" role="note">
           <AlertCircle size={18} />
           <span>
             Staff access: You can view maintenance records but cannot add,
@@ -395,12 +405,25 @@ function Maintenance() {
       )}
 
       {error && !showModal && (
-        <div className="maintenance-alert">
+        <div className="maintenance-alert maintenance-alert-error" role="alert" aria-live="assertive">
           <AlertCircle size={18} />
           <span>{error}</span>
           <button
             onClick={() => setError("")}
             aria-label="Dismiss error"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      {notice && !showModal && (
+        <div className="maintenance-alert maintenance-alert-success" role="status" aria-live="polite">
+          <CheckCircle size={18} />
+          <span>{notice}</span>
+          <button
+            onClick={() => setNotice("")}
+            aria-label="Dismiss success message"
           >
             <X size={16} />
           </button>
@@ -637,7 +660,7 @@ function Maintenance() {
 
             <form onSubmit={handleSubmit}>
               {error && (
-                <div className="maintenance-alert modal-alert">
+                <div className="maintenance-alert maintenance-alert-error modal-alert" role="alert" aria-live="assertive">
                   <AlertCircle size={17} />
                   <span>{error}</span>
                 </div>
