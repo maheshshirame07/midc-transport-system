@@ -102,35 +102,6 @@ router.post("/", async (req, res) => {
             });
         }
 
-        // TEMPORARY DATABASE DIAGNOSTIC
-        const [dbInfo] = await db.query(
-            "SELECT DATABASE() AS database_name"
-        );
-
-        console.log(
-            "RENDER DATABASE NAME:",
-            dbInfo[0].database_name
-        );
-
-        const [tableInfo] = await db.query(
-            "SHOW CREATE TABLE drivers"
-        );
-
-        const schema = tableInfo[0]["Create Table"];
-
-        console.log("RENDER DRIVER TABLE SCHEMA START");
-
-        // Print schema in smaller pieces to avoid log truncation.
-        for (let i = 0; i < schema.length; i += 500) {
-            console.log(
-                "SCHEMA PART:",
-                schema.substring(i, i + 500)
-            );
-        }
-
-        console.log("RENDER DRIVER TABLE SCHEMA END");
-
-        // INSERT NEW DRIVER
         const [result] = await db.query(
             `INSERT INTO drivers
             (driver_name, phone, license_number, license_expiry)
@@ -163,8 +134,6 @@ router.post("/", async (req, res) => {
         }
 
         console.error("Add driver error:", error.message);
-        console.error("Add driver error code:", error.code);
-
         res.status(500).json({
             success: false,
             message: "Unable to add driver"
@@ -223,7 +192,6 @@ router.put("/:id", async (req, res) => {
             });
         }
 
-        // Trip assignment will control the on_trip status later.
         if (
             status !== undefined &&
             !["available", "inactive"].includes(status)
@@ -291,7 +259,6 @@ router.put("/:id", async (req, res) => {
         }
 
         console.error("Update driver error:", error.message);
-
         res.status(500).json({
             success: false,
             message: "Unable to update driver"
@@ -342,7 +309,6 @@ router.delete("/:id", async (req, res) => {
 
     } catch (error) {
         console.error("Deactivate driver error:", error.message);
-
         res.status(500).json({
             success: false,
             message: "Unable to deactivate driver"
