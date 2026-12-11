@@ -211,6 +211,10 @@
 
 .settings-success,
 .settings-error {
+  box-sizing: border-box;
+  width: 100%;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: 9px;

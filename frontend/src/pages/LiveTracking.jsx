@@ -291,7 +291,7 @@ function LiveTracking() {
       </div>
 
       {error && (
-        <div className="tracking-alert">
+        <div className="tracking-alert tracking-alert-error" role="alert" aria-live="assertive">
           <AlertCircle size={18} />
           <span>{error}</span>
           <button onClick={() => setError("")} aria-label="Dismiss error">
@@ -301,7 +301,7 @@ function LiveTracking() {
       )}
 
       {success && (
-        <div className="tracking-alert">
+        <div className="tracking-alert tracking-alert-success" role="status" aria-live="polite">
           <Radio size={18} />
           <span>{success}</span>
           <button onClick={() => setSuccess("")} aria-label="Dismiss message">
@@ -334,7 +334,7 @@ function LiveTracking() {
                 .filter((trip) => trip.trip_status === "in_progress")
                 .map((trip) => (
                   <option key={trip.trip_id} value={trip.trip_id}>
-                    Trip #{trip.trip_id} â€” {trip.registration_number || "Vehicle"}
+                    Trip #{trip.trip_id} - {trip.registration_number || "Vehicle"}
                   </option>
                 ))}
             </select>
@@ -531,8 +531,8 @@ function LiveTracking() {
                       <Route size={16} />
                       <div>
                         <span>Route</span>
-                        <strong>{trip.source_location || "â€”"}</strong>
-                        <small>To: {trip.destination_location || "â€”"}</small>
+                        <strong>{trip.source_location || "-"}</strong>
+                        <small>To: {trip.destination_location || "-"}</small>
                       </div>
                     </div>
 
@@ -625,7 +625,7 @@ function LiveTracking() {
               <div>
                 <h2>Tracking History</h2>
                 <p>
-                  Trip #{selectedTrip.trip_id} â€”{" "}
+                  Trip #{selectedTrip.trip_id} -{" "}
                   {selectedTrip.registration_number || "Vehicle"}
                 </p>
               </div>
@@ -646,7 +646,7 @@ function LiveTracking() {
                   <p>Loading tracking history...</p>
                 </div>
               ) : historyError ? (
-                <div className="tracking-alert">
+                <div className="tracking-alert tracking-alert-error" role="alert" aria-live="assertive">
                   <AlertCircle size={17} />
                   {historyError}
                 </div>

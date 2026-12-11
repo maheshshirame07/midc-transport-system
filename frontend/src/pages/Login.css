@@ -109,6 +109,10 @@
 }
 
 .login-error {
+  box-sizing: border-box;
+  width: 100%;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
   margin: 4px 0 16px;
   padding: 11px 12px;
   border-radius: 7px;

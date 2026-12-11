@@ -98,7 +98,7 @@ function Settings() {
   if (!isAdmin) {
     return (
       <div className="settings-page">
-        <div className="settings-error">
+        <div className="settings-error" role="alert" aria-live="assertive">
           You do not have permission to access application settings.
         </div>
       </div>
@@ -118,14 +118,14 @@ function Settings() {
       </div>
 
       {saved && (
-        <div className="settings-success">
+        <div className="settings-success" role="status" aria-live="polite">
           <CheckCircle size={18} />
           Settings saved successfully.
         </div>
       )}
 
       {error && (
-        <div className="settings-error">
+        <div className="settings-error" role="alert" aria-live="assertive">
           {error}
         </div>
       )}

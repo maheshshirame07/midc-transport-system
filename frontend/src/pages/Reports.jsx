@@ -289,7 +289,7 @@ export default function Reports() {
       </div>
 
       {error && (
-        <div className="reports-error">
+        <div className="reports-error" role="alert" aria-live="assertive">
           <span>{error}</span>
           <button onClick={fetchReports}>Retry</button>
         </div>
