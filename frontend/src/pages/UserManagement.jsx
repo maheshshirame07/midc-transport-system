@@ -159,8 +159,16 @@ function UserManagement() {
         </button>
       </div>
 
-      {message && <div className="user-success">{message}</div>}
-      {error && <div className="user-error">{error}</div>}
+      {message && (
+        <div className="user-success" role="status" aria-live="polite">
+          {message}
+        </div>
+      )}
+      {error && (
+        <div className="user-error" role="alert" aria-live="assertive">
+          {error}
+        </div>
+      )}
 
       {showForm && (
         <form className="user-form" onSubmit={handleCreate}>
