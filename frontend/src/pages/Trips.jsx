@@ -1,4 +1,4 @@
-﻿
+
 import { apiFetch } from "../utils/api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -133,6 +133,7 @@ function Trips() {
   const [editingStop, setEditingStop] = useState(null);
   const [stopForm, setStopForm] = useState(emptyStopForm);
   const [stopError, setStopError] = useState("");
+  const [stopNotice, setStopNotice] = useState("");
 
   // Load trips, vehicles, drivers and locations
   const loadData = useCallback(async () => {
@@ -454,6 +455,7 @@ function Trips() {
     setEditingStop(null);
     setStopForm({ ...emptyStopForm });
     setStopError("");
+    setStopNotice("");
     setStopsModalOpen(true);
 
     await loadStops(trip.trip_id);
@@ -469,6 +471,7 @@ function Trips() {
     setEditingStop(null);
     setStopForm({ ...emptyStopForm });
     setStopError("");
+    setStopNotice("");
   };
 
   // Update stop form
@@ -517,6 +520,7 @@ function Trips() {
     }
 
     setStopError("");
+    setStopNotice("");
 
     if (!selectedTrip) return;
 
@@ -578,6 +582,7 @@ function Trips() {
       setEditingStop(null);
 
       await loadStops(selectedTrip.trip_id);
+      setStopNotice(result.message || "Trip stop saved successfully.");
     } catch (err) {
       setStopError(err.message || "Unable to save trip stop.");
     } finally {
@@ -598,6 +603,7 @@ function Trips() {
     }
 
     setStopError("");
+    setStopNotice("");
     setStopDeleting(true);
 
     try {
@@ -625,6 +631,7 @@ function Trips() {
       }
 
       await loadStops(selectedTrip.trip_id);
+      setStopNotice("Trip stop deleted successfully.");
     } catch (err) {
       setStopError(err.message || "Unable to delete stop.");
     } finally {
@@ -680,13 +687,21 @@ function Trips() {
 
       {/* ALERTS */}
       {error && !modalOpen && (
-        <div className="trip-alert trip-alert-error">
+        <div
+          className="trip-alert trip-alert-error"
+          role="alert"
+          aria-live="assertive"
+        >
           {error}
         </div>
       )}
 
       {notice && (
-        <div className="trip-alert trip-alert-success">
+        <div
+          className="trip-alert trip-alert-success"
+          role="status"
+          aria-live="polite"
+        >
           {notice}
         </div>
       )}
@@ -1006,7 +1021,11 @@ function Trips() {
             <form onSubmit={saveTrip}>
 
               {error && (
-                <div className="trip-alert trip-alert-error">
+                <div
+                  className="trip-alert trip-alert-error"
+                  role="alert"
+                  aria-live="assertive"
+                >
                   {error}
                 </div>
               )}
@@ -1218,8 +1237,22 @@ function Trips() {
             <div className="stops-modal-content">
 
               {stopError && (
-                <div className="trip-alert trip-alert-error">
+                <div
+                  className="trip-alert trip-alert-error"
+                  role="alert"
+                  aria-live="assertive"
+                >
                   {stopError}
+                </div>
+              )}
+
+              {stopNotice && (
+                <div
+                  className="trip-alert trip-alert-success"
+                  role="status"
+                  aria-live="polite"
+                >
+                  {stopNotice}
                 </div>
               )}
 

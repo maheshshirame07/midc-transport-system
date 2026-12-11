@@ -90,10 +90,14 @@
 /* ALERTS */
 
 .trip-alert {
+  box-sizing: border-box;
+  width: 100%;
   padding: 12px 15px;
   border-radius: 8px;
   font-size: 13px;
+  line-height: 1.5;
   margin-bottom: 16px;
+  overflow-wrap: anywhere;
 }
 
 .trip-alert-error {
