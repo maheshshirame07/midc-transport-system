@@ -1,4 +1,4 @@
-
+import { useState } from "react";
 import {
   LayoutDashboard,
   Truck,
@@ -10,7 +10,10 @@ import {
   ChartNoAxesCombined,
   Settings,
   LogOut,
-  ShieldCheck
+  ShieldCheck,
+  UserRound,
+  ChevronUp,
+  ChevronDown
 } from "lucide-react";
 
 const menuItems = [
@@ -28,6 +31,8 @@ const menuItems = [
 ];
 
 function Sidebar({ activePage, setActivePage, onLogout }) {
+  const [profileOpen, setProfileOpen] = useState(false);
+
   const currentUser = (() => {
     try {
       return JSON.parse(sessionStorage.getItem("midc_tms_user") || "{}");
@@ -37,15 +42,27 @@ function Sidebar({ activePage, setActivePage, onLogout }) {
   })();
 
   const userRole = currentUser.role || "staff";
+  const fullName = currentUser.full_name || "System User";
+  const email = currentUser.email || "Email not available";
+  const initials = fullName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("") || "U";
 
   // Settings and User Management are restricted to Admin.
   const visibleMenuItems = menuItems.filter((item) => {
     if (item.name === "User Management" || item.name === "Settings") {
       return userRole === "admin";
     }
-
     return true;
   });
+
+  const handlePageChange = (page) => {
+    setActivePage(page);
+    setProfileOpen(false);
+  };
 
   return (
     <aside className="sidebar">
@@ -54,21 +71,20 @@ function Sidebar({ activePage, setActivePage, onLogout }) {
         <p>Transport Management</p>
       </div>
 
-      <div className="menu-heading">
-        MAIN MENU
-      </div>
+      <div className="menu-heading">MAIN MENU</div>
 
-      <nav>
+      <nav aria-label="Main navigation">
         {visibleMenuItems.map((item) => {
           const Icon = item.icon;
 
           return (
             <button
               key={item.name}
-              className={`menu-item ${
-                activePage === item.name ? "active" : ""
-              }`}
-              onClick={() => setActivePage(item.name)}
+              type="button"
+              className={`menu-item ${activePage === item.name ? "active" : ""}`}
+              onClick={() => handlePageChange(item.name)}
+              aria-current={activePage === item.name ? "page" : undefined}
+              title={item.name}
             >
               <Icon size={19} />
               <span>{item.name}</span>
@@ -78,22 +94,45 @@ function Sidebar({ activePage, setActivePage, onLogout }) {
       </nav>
 
       <div className="sidebar-footer">
-        <div className="sidebar-user-info">
-          <strong>
-            {currentUser.full_name || "System User"}
-          </strong>
-          <span>{userRole.toUpperCase()}</span>
+        <div className="profile-menu">
+          <button
+            type="button"
+            className="profile-trigger"
+            onClick={() => setProfileOpen((open) => !open)}
+            aria-expanded={profileOpen}
+            aria-controls="sidebar-profile-panel"
+            title="Open profile"
+          >
+            <span className="profile-avatar" aria-hidden="true">{initials}</span>
+            <span className="profile-trigger-text">
+              <strong>{fullName}</strong>
+              <small>{userRole.toUpperCase()}</small>
+            </span>
+            {profileOpen ? <ChevronDown size={17} /> : <ChevronUp size={17} />}
+          </button>
+
+          {profileOpen && (
+            <div className="profile-panel" id="sidebar-profile-panel">
+              <div className="profile-panel-heading">
+                <UserRound size={17} />
+                <span>Account details</span>
+              </div>
+              <strong className="profile-panel-name">{fullName}</strong>
+              <span className="profile-panel-email">{email}</span>
+              <span className="profile-role-badge">{userRole.toUpperCase()}</span>
+              <button
+                type="button"
+                className="logout-button"
+                onClick={onLogout}
+              >
+                <LogOut size={18} />
+                <span>Logout</span>
+              </button>
+            </div>
+          )}
         </div>
 
-        <button
-          className="logout-button"
-          onClick={onLogout}
-        >
-          <LogOut size={19} />
-          <span>Logout</span>
-        </button>
-
-        <p>MIDC Transportation System</p>
+        <p className="sidebar-caption">MIDC Transportation System</p>
       </div>
     </aside>
   );
