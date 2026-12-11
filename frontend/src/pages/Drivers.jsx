@@ -1,4 +1,4 @@
-﻿
+
 import { apiFetch } from "../utils/api";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -412,14 +412,14 @@ function Drivers() {
       </div>
 
       {!canManageDrivers && (
-        <div className="driver-success">
+        <div className="driver-success" role="status" aria-live="polite">
           Staff access: You can view, search and filter driver records.
           Driver management actions are restricted.
         </div>
       )}
 
       {successMessage && (
-        <div className="driver-success">
+        <div className="driver-success" role="status" aria-live="polite">
           {successMessage}
           <button onClick={() => setSuccessMessage("")}>
             <X size={15} />
@@ -481,7 +481,7 @@ function Drivers() {
         </div>
 
         {error && (
-          <div className="driver-error">
+          <div className="driver-error" role="alert" aria-live="assertive">
             <p>{error}</p>
             <button onClick={fetchDrivers}>Try Again</button>
           </div>
@@ -722,7 +722,7 @@ function Drivers() {
               </div>
 
               {formError && (
-                <div className="driver-form-error">
+                <div className="driver-form-error" role="alert" aria-live="assertive">
                   {formError}
                 </div>
               )}
@@ -760,4 +760,3 @@ function Drivers() {
 }
 
 export default Drivers;
-

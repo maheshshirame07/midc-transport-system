@@ -1,4 +1,3 @@
-
 /* =========================================
    MIDC TMS - DRIVER MANAGEMENT
 ========================================= */
@@ -81,19 +80,32 @@
   cursor: not-allowed;
 }
 
-/* MESSAGES */
+/* SUCCESS AND ERROR NOTIFICATIONS */
+
+.driver-success,
+.driver-error,
+.driver-form-error {
+  box-sizing: border-box;
+  line-height: 1.5;
+}
 
 .driver-success,
 .driver-error {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   padding: 13px 16px;
   margin-bottom: 20px;
   border-radius: 8px;
   font-size: 13px;
 }
+
+.driver-form-error {
+  line-height: 1.5;
+}
+
+/* MESSAGES */
 
 .driver-success {
   background: #ecfdf5;
