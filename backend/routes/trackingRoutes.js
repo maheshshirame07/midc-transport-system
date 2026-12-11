@@ -42,13 +42,28 @@ router.get("/latest", async (req, res) => {
       INNER JOIN drivers dr ON t.driver_id = dr.driver_id
       INNER JOIN locations sl ON t.source_location_id = sl.location_id
       INNER JOIN locations dl ON t.destination_location_id = dl.location_id
-      LEFT JOIN tracking tr ON tr.tracking_id = (
-        SELECT tr2.tracking_id
-        FROM tracking tr2
-        WHERE tr2.trip_id = t.trip_id
-        ORDER BY tr2.recorded_at DESC, tr2.tracking_id DESC
-        LIMIT 1
-      )
+      LEFT JOIN (
+        SELECT
+          tracking_id,
+          trip_id,
+          latitude,
+          longitude,
+          recorded_at
+        FROM (
+          SELECT
+            tracking_id,
+            trip_id,
+            latitude,
+            longitude,
+            recorded_at,
+            ROW_NUMBER() OVER (
+              PARTITION BY trip_id
+              ORDER BY recorded_at DESC, tracking_id DESC
+            ) AS row_num
+          FROM tracking
+        ) ranked_tracking
+        WHERE row_num = 1
+      ) tr ON tr.trip_id = t.trip_id
       WHERE t.trip_status IN ('scheduled', 'in_progress')
       ORDER BY t.trip_id DESC
     `);
