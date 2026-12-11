@@ -8,11 +8,11 @@ const db = require("../config/db");
 router.get("/summary", async (req, res) => {
   try {
     const [
-      [vehicleStats],
-      [driverStats],
-      [tripStats],
-      [deliveryStats],
-      [maintenanceStats]
+      vehicleResult,
+      driverResult,
+      tripResult,
+      deliveryResult,
+      maintenanceResult
     ] = await Promise.all([
       db.query(`
         SELECT
@@ -63,11 +63,11 @@ router.get("/summary", async (req, res) => {
     res.json({
       success: true,
       data: {
-        vehicles: vehicleStats,
-        drivers: driverStats,
-        trips: tripStats,
-        deliveries: deliveryStats,
-        maintenance: maintenanceStats
+        vehicles: vehicleResult[0][0],
+        drivers: driverResult[0][0],
+        trips: tripResult[0][0],
+        deliveries: deliveryResult[0][0],
+        maintenance: maintenanceResult[0][0]
       }
     });
   } catch (error) {
