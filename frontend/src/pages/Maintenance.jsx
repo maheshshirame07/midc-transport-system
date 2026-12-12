@@ -27,13 +27,29 @@ const initialForm = {
   cost: "0"
 };
 
+
+// Correct common UTF-8 text that was previously displayed using the wrong encoding.
+function displayText(value) {
+  if (value === null || value === undefined || value === "") return value ?? "";
+  const text = String(value);
+  const replacements = [
+    ["â€“", "–"], ["â€”", "—"], ["â€™", "’"], ["â€œ", "“"],
+    ["â€", "”"], ["â€¢", "•"], ["â†“", "↓"], ["â‚¹", "₹"],
+    ["Â·", "·"], ["Â ", " "]
+  ];
+  return replacements.reduce(
+    (result, [incorrect, correct]) => result.split(incorrect).join(correct),
+    text
+  );
+}
+
 function formatDate(value) {
-  if (!value) return "â€”";
+  if (!value) return "—";
 
   const datePart = String(value).slice(0, 10);
   const [year, month, day] = datePart.split("-");
 
-  if (!year || !month || !day) return "â€”";
+  if (!year || !month || !day) return "—";
 
   return `${day}-${month}-${year}`;
 }
@@ -567,11 +583,11 @@ function Maintenance() {
                     <td>
                       <div className="maintenance-info-line">
                         <Truck size={15} />
-                        {record.registration_number || "â€”"}
+                        {displayText(record.registration_number || "—")}
                       </div>
                       <small>
-                        {record.vehicle_type || "Vehicle"}
-                        {record.model ? ` â€¢ ${record.model}` : ""}
+                        {displayText(record.vehicle_type || "Vehicle")}
+                        {record.model ? ` • ${displayText(record.model)}` : ""}
                       </small>
                     </td>
 
@@ -682,7 +698,7 @@ function Maintenance() {
                       key={vehicle.vehicle_id}
                       value={vehicle.vehicle_id}
                     >
-                      {vehicle.registration_number} â€” {vehicle.vehicle_type}
+                      {vehicle.registration_number} — {vehicle.vehicle_type}
                       {vehicle.model ? ` (${vehicle.model})` : ""}
                     </option>
                   ))}
@@ -720,7 +736,7 @@ function Maintenance() {
               </div>
 
               <div className="maintenance-form-group">
-                <label htmlFor="cost">Estimated / Actual Cost (â‚¹)</label>
+                <label htmlFor="cost">Estimated / Actual Cost (₹)</label>
                 <input
                   id="cost"
                   name="cost"

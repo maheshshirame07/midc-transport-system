@@ -52,6 +52,22 @@ const statusLabels = {
   cancelled: "Cancelled"
 };
 
+
+// Correct common UTF-8 text that was previously displayed using the wrong encoding.
+function displayText(value) {
+  if (value === null || value === undefined || value === "") return value ?? "";
+  const text = String(value);
+  const replacements = [
+    ["â€“", "–"], ["â€”", "—"], ["â€™", "’"], ["â€œ", "“"],
+    ["â€", "”"], ["â€¢", "•"], ["â†“", "↓"], ["â‚¹", "₹"],
+    ["Â·", "·"], ["Â ", " "]
+  ];
+  return replacements.reduce(
+    (result, [incorrect, correct]) => result.split(incorrect).join(correct),
+    text
+  );
+}
+
 function toInputDate(value) {
   if (!value) return "";
 
@@ -67,11 +83,11 @@ function toInputDate(value) {
 }
 
 function displayDate(value) {
-  if (!value) return "â€”";
+  if (!value) return "—";
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "â€”";
+  if (Number.isNaN(date.getTime())) return "—";
 
   return date.toLocaleString("en-IN", {
     day: "2-digit",
@@ -841,9 +857,9 @@ function Trips() {
                         <Truck size={16} />
                         <div>
                           <strong>
-                            {trip.registration_number}
+                            {displayText(trip.registration_number)}
                           </strong>
-                          <small>{trip.vehicle_type}</small>
+                          <small>{displayText(trip.vehicle_type)}</small>
                         </div>
                       </div>
                     </td>
@@ -852,7 +868,7 @@ function Trips() {
                       <div className="trip-cell-main">
                         <Users size={16} />
                         <div>
-                          <strong>{trip.driver_name}</strong>
+                          <strong>{displayText(trip.driver_name)}</strong>
                           <small>
                             {trip.driver_phone || "Driver"}
                           </small>
@@ -864,14 +880,14 @@ function Trips() {
                       <div className="trip-route">
                         <span>
                           <MapPin size={14} />
-                          {trip.source_name}
+                          {displayText(trip.source_name)}
                         </span>
 
-                        <span className="trip-route-line">â†“</span>
+                        <span className="trip-route-line">↓</span>
 
                         <span>
                           <MapPin size={14} />
-                          {trip.destination_name}
+                          {displayText(trip.destination_name)}
                         </span>
                       </div>
                     </td>
@@ -1051,7 +1067,7 @@ function Trips() {
                         key={vehicle.vehicle_id}
                         value={vehicle.vehicle_id}
                       >
-                        {vehicle.registration_number} â€” {vehicle.vehicle_type}
+                        {vehicle.registration_number} — {vehicle.vehicle_type}
                       </option>
                     ))}
                   </select>
@@ -1076,7 +1092,7 @@ function Trips() {
                         key={driver.driver_id}
                         value={driver.driver_id}
                       >
-                        {driver.driver_name} â€” {driver.phone}
+                        {driver.driver_name} — {driver.phone}
                       </option>
                     ))}
                   </select>
@@ -1220,8 +1236,8 @@ function Trips() {
                 <h2>Trip Stops</h2>
 
                 <p className="stops-trip-subtitle">
-                  Trip #{selectedTrip.trip_id} Â·{" "}
-                  {selectedTrip.registration_number}
+                  Trip #{selectedTrip.trip_id} ·{" "}
+                  {displayText(selectedTrip.registration_number)}
                 </p>
               </div>
 
@@ -1296,7 +1312,7 @@ function Trips() {
                       </div>
 
                       <div className="stop-details">
-                        <strong>{stop.location_name}</strong>
+                        <strong>{displayText(stop.location_name)}</strong>
 
                         <span
                           className={`stop-type stop-type-${stop.stop_type}`}

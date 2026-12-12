@@ -30,11 +30,27 @@ const initialForm = {
   receiver_phone: ""
 };
 
+
+// Correct common UTF-8 text that was previously displayed using the wrong encoding.
+function displayText(value) {
+  if (value === null || value === undefined || value === "") return value ?? "";
+  const text = String(value);
+  const replacements = [
+    ["â€“", "–"], ["â€”", "—"], ["â€™", "’"], ["â€œ", "“"],
+    ["â€", "”"], ["â€¢", "•"], ["â†“", "↓"], ["â‚¹", "₹"],
+    ["Â·", "·"], ["Â ", " "]
+  ];
+  return replacements.reduce(
+    (result, [incorrect, correct]) => result.split(incorrect).join(correct),
+    text
+  );
+}
+
 function formatDate(value) {
-  if (!value) return "â€”";
+  if (!value) return "—";
 
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "â€”";
+  if (Number.isNaN(date.getTime())) return "—";
 
   return date.toLocaleString("en-IN", {
     day: "2-digit",
@@ -619,7 +635,7 @@ function Deliveries() {
                     <td>
                       <div className="delivery-info-line">
                         <Truck size={15} />
-                        {delivery.registration_number || "â€”"}
+                        {displayText(delivery.registration_number || "—")}
                       </div>
                       <small>
                         {delivery.driver_name || "Driver unavailable"}
@@ -628,10 +644,10 @@ function Deliveries() {
 
                     <td>
                       <strong className="delivery-goods">
-                        {delivery.goods_description}
+                        {displayText(delivery.goods_description)}
                       </strong>
                       <small>
-                        {delivery.quantity ?? "â€”"}{" "}
+                        {delivery.quantity ?? "—"}{" "}
                         {delivery.quantity_unit || ""}
                       </small>
                     </td>
@@ -639,21 +655,21 @@ function Deliveries() {
                     <td>
                       <div className="delivery-info-line">
                         <User size={15} />
-                        {delivery.receiver_name || "Not provided"}
+                        {displayText(delivery.receiver_name || "Not provided")}
                       </div>
                       <small>
-                        {delivery.receiver_phone || "No phone"}
+                        {displayText(delivery.receiver_phone || "No phone")}
                       </small>
                     </td>
 
                     <td>
                       <div className="delivery-route">
                         <span>
-                          {delivery.source_location || "â€”"}
+                          {displayText(delivery.source_location || "—")}
                         </span>
-                        <span className="delivery-route-arrow">â†“</span>
+                        <span className="delivery-route-arrow">↓</span>
                         <span>
-                          {delivery.destination_location || "â€”"}
+                          {displayText(delivery.destination_location || "—")}
                         </span>
                       </div>
                     </td>
@@ -762,10 +778,10 @@ function Deliveries() {
                       key={trip.trip_id}
                       value={trip.trip_id}
                     >
-                      Trip #{trip.trip_id} â€”{" "}
-                      {trip.registration_number || "Vehicle"} â€”{" "}
-                      {trip.source_location || "Source"} to{" "}
-                      {trip.destination_location || "Destination"}
+                      Trip #{trip.trip_id} —{" "}
+                      {displayText(trip.registration_number || "Vehicle")} —{" "}
+                      {displayText(trip.source_location || "Source")} to{" "}
+                      {displayText(trip.destination_location || "Destination")}
                     </option>
                   ))}
                 </select>
