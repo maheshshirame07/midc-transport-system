@@ -139,6 +139,39 @@ function UserManagement() {
     }
   };
 
+  const deleteUser = async (user) => {
+    if (user.status !== "inactive" || user.role === "admin") {
+      setError("Only inactive Manager or Staff accounts can be deleted.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `PERMANENTLY DELETE this account?\n\nName: ${user.full_name}\nEmail: ${user.email}\n\nThis action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await apiFetch(`${API}/${user.user_id}`, {
+        method: "DELETE"
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to delete user.");
+      }
+
+      setMessage(`${user.full_name} was permanently deleted.`);
+      await loadUsers();
+    } catch (err) {
+      setError(err.message || "Unable to delete user.");
+    }
+  };
+
   if (currentUser.role !== "admin") {
     return (
       <div className="user-management">
@@ -304,18 +337,30 @@ function UserManagement() {
                       {user.role === "admin" ? (
                         "Protected"
                       ) : (
-                        <button
-                          className={
-                            user.status === "active"
-                              ? "deactivate-btn"
-                              : "activate-btn"
-                          }
-                          onClick={() => toggleStatus(user)}
-                        >
-                          {user.status === "active"
-                            ? "Deactivate"
-                            : "Activate"}
-                        </button>
+                        <>
+                          <button
+                            className={
+                              user.status === "active"
+                                ? "deactivate-btn"
+                                : "activate-btn"
+                            }
+                            onClick={() => toggleStatus(user)}
+                          >
+                            {user.status === "active"
+                              ? "Deactivate"
+                              : "Activate"}
+                          </button>
+                          {user.status === "inactive" && (
+                            <button
+                              className="deactivate-btn"
+                              style={{ marginLeft: "8px" }}
+                              onClick={() => deleteUser(user)}
+                              title="Permanently delete this inactive account"
+                            >
+                              Delete Permanently
+                            </button>
+                          )}
+                        </>
                       )}
                     </td>
                   </tr>

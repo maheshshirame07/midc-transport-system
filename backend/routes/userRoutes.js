@@ -217,6 +217,79 @@ router.patch("/:id/role", async (req, res) => {
 });
 
 // ========================================
+// PERMANENTLY DELETE INACTIVE MANAGER OR STAFF
+// ========================================
+
+router.delete("/:id", async (req, res) => {
+    const { id } = req.params;
+
+    if (!validId(id)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid user ID."
+        });
+    }
+
+    if (Number(id) === Number(req.user.user_id)) {
+        return res.status(400).json({
+            success: false,
+            message: "You cannot delete your own account."
+        });
+    }
+
+    try {
+        const [result] = await db.query(
+            `DELETE FROM users
+             WHERE user_id = ?
+               AND status = 'inactive'
+               AND role IN ('manager', 'staff')`,
+            [id]
+        );
+
+        if (result.affectedRows === 0) {
+            const [existing] = await db.query(
+                `SELECT status, role
+                 FROM users
+                 WHERE user_id = ?`,
+                [id]
+            );
+
+            if (existing.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "User account not found."
+                });
+            }
+
+            if (existing[0].role === "admin") {
+                return res.status(403).json({
+                    success: false,
+                    message: "Administrator accounts cannot be deleted."
+                });
+            }
+
+            return res.status(409).json({
+                success: false,
+                message: "Only inactive accounts can be permanently deleted."
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Inactive user account permanently deleted."
+        });
+
+    } catch (error) {
+        console.error("Delete user error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to delete user."
+        });
+    }
+});
+
+// ========================================
 // ACTIVATE OR DEACTIVATE USER
 // ========================================
 
