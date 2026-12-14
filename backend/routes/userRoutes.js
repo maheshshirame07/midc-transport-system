@@ -80,10 +80,10 @@ router.post("/", async (req, res) => {
             });
         }
 
-        if (password.length < 12) {
+        if (password.length < 6) {
             return res.status(400).json({
                 success: false,
-                message: "Password must contain at least 12 characters."
+                message: "Password must contain at least 6 characters."
             });
         }
 
@@ -141,7 +141,13 @@ router.post("/", async (req, res) => {
             });
         }
 
-        console.error("Create user error:", error.message);
+        console.error("Create user error:", {
+            message: error.message,
+            code: error.code,
+            errno: error.errno,
+            sqlState: error.sqlState,
+            sqlMessage: error.sqlMessage
+        });
 
         res.status(500).json({
             success: false,

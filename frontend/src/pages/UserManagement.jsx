@@ -1,4 +1,4 @@
-﻿
+
 import { useEffect, useState } from "react";
 import { apiFetch } from "../utils/api";
 import "./UserManagement.css";
@@ -54,6 +54,11 @@ function UserManagement() {
     e.preventDefault();
     setError("");
     setMessage("");
+
+    if (form.password.length < 6) {
+      setError("Password must contain at least 6 characters.");
+      return;
+    }
 
     try {
       const response = await apiFetch(API, {
@@ -195,11 +200,11 @@ function UserManagement() {
             placeholder="Enter email"
           />
 
-          <label>Password (minimum 12 characters)</label>
+          <label>Password (minimum 6 characters)</label>
           <input
             required
             type="password"
-            minLength={12}
+            minLength={6}
             value={form.password}
             onChange={(e) =>
               setForm({ ...form, password: e.target.value })
